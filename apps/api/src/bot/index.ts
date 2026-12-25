@@ -1,5 +1,6 @@
 import { Bot, InlineKeyboard } from 'grammy';
 import type { Env, OrderRow, OrderSecret } from '../types';
+import { isAdminTelegramId } from '../routes/admin';
 
 function formatRp(amount: number): string {
   return `Rp ${Number(amount).toLocaleString('id-ID')}`;
@@ -62,6 +63,20 @@ export function createBot(env: Env): Bot {
       (o) => `• *${escapeMd(o.id)}* — ${escapeMd(o.title)} \\(${escapeMd(formatRp(o.price))}\\) · _${escapeMd(o.status)}_`
     );
     await ctx.reply(`*5 Transaksi Terakhir:*\n${lines.join('\n')}`, { parse_mode: 'MarkdownV2' });
+  });
+
+  bot.command('admin', async (ctx) => {
+    if (!ctx.from || !isAdminTelegramId(env, ctx.from.id)) {
+      await ctx.reply('Akses ditolak. Perintah ini hanya untuk admin.');
+      return;
+    }
+
+    const adminUrl = `${miniAppUrl.replace(/\/$/, '')}/admin`;
+    const kb = new InlineKeyboard().webApp('Buka Admin Panel', adminUrl);
+    await ctx.reply('Panel admin siap digunakan\\. Tekan tombol di bawah untuk membuka\\.', {
+      parse_mode: 'MarkdownV2',
+      reply_markup: kb,
+    });
   });
 
   return bot;
