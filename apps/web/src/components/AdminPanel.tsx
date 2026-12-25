@@ -470,29 +470,29 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex justify-center">
+    <div className="min-h-screen text-[var(--ink)] flex justify-center">
       <div className="w-full max-w-3xl min-h-screen flex flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b border-[var(--line)] bg-[var(--header)]/95 backdrop-blur-md">
+        <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b-2 border-[var(--border)] bg-[var(--header)]">
           <div className="flex items-center gap-2.5">
             <button
               onClick={onBack}
-              className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] active:scale-95 transition"
+              className="w-9 h-9 rounded-lg nb-btn-ghost flex items-center justify-center text-[var(--ink)]"
               aria-label="Kembali ke toko"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             </button>
             <div>
               <div className="flex items-center gap-1.5 leading-none">
-                <ShieldCheck className="w-4 h-4 text-[var(--accent)]" />
-                <span className="text-sm font-bold">Admin Panel</span>
+                <ShieldCheck className="w-4 h-4 text-[var(--accent)] stroke-[2.5]" />
+                <span className="text-sm font-bold uppercase tracking-tight">Admin Panel</span>
               </div>
-              <span className="text-[11px] text-[var(--muted)]">Kelola stok, harga, order &amp; saldo</span>
+              <span className="text-[11px] font-medium text-[var(--muted)]">Kelola produk, stok, harga &amp; saldo</span>
             </div>
           </div>
           <button
             onClick={() => refreshTab(tab)}
-            className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] active:scale-95 transition"
+            className="w-9 h-9 rounded-lg nb-btn-ghost flex items-center justify-center text-[var(--ink)]"
             aria-label="Muat ulang"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -501,7 +501,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
         <main className="flex-1 p-4 pb-12 space-y-4">
           {/* Tabs */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl border border-[var(--line)] bg-[var(--card)]">
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-xl nb-card-sm">
             {(
               [
                 { id: 'overview', label: 'Ringkasan' },
@@ -520,8 +520,10 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     haptic('tap');
                     setTab(t.id);
                   }}
-                  className={`shrink-0 flex-1 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                    active ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--muted)]'
+                  className={`shrink-0 flex-1 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition ${
+                    active
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-2 border-[#0A0B0F] shadow-[2px_2px_0px_var(--border)]'
+                      : 'text-[var(--muted)] border-2 border-transparent hover:text-[var(--ink)]'
                   }`}
                 >
                   {t.label}
@@ -532,13 +534,13 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
           {/* Admin Secret Prompt (for browser login) */}
           {needsSecret && (
-            <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--card)] p-4 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <KeyRound className="w-4 h-4 text-[var(--accent)]" />
+            <div className="rounded-xl nb-card-accent bg-[var(--card)] p-4 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
+                <KeyRound className="w-4 h-4 text-[var(--accent)] stroke-[2.5]" />
                 Masukkan Admin Secret
               </div>
               <p className="text-xs text-[var(--muted)]">
-                Untuk membuka panel admin dari browser, masukkan nilai <code className="font-mono">ADMIN_SECRET</code>. Di dalam Telegram, admin dikenali otomatis lewat <code className="font-mono">ADMIN_TELEGRAM_IDS</code>.
+                Untuk membuka panel admin dari browser, masukkan nilai <code className="font-mono text-[var(--ink)]">ADMIN_SECRET</code>. Di dalam Telegram, admin dikenali otomatis lewat <code className="font-mono text-[var(--ink)]">ADMIN_TELEGRAM_IDS</code>.
               </p>
               <div className="flex gap-2">
                 <input
@@ -546,11 +548,11 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   value={secretInput}
                   onChange={(e) => setSecretInput(e.target.value)}
                   placeholder="ADMIN_SECRET"
-                  className="flex-1 px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  className="flex-1 px-3 py-2 rounded-lg nb-input text-sm font-medium"
                 />
                 <button
                   onClick={handleSubmitSecret}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                  className="px-4 py-2 rounded-lg text-xs uppercase tracking-wide nb-btn"
                 >
                   Masuk
                 </button>
@@ -559,7 +561,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           )}
 
           {error && !needsSecret && (
-            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+            <div className="rounded-xl border-2 border-red-400 bg-red-500/15 shadow-[3px_3px_0px_#7F1D1D] p-3 text-xs font-semibold text-red-200">
               {error}
             </div>
           )}
@@ -568,39 +570,39 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           {!needsSecret && tab === 'overview' && stats && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5">
-                  <div className="text-[11px] text-[var(--muted)]">Pendapatan</div>
+                <div className="rounded-xl nb-card-accent bg-[var(--card)] p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Pendapatan</div>
                   <div className="text-base font-bold tabular-nums mt-1 text-[var(--accent)]">
                     {formatRp(stats.totalRevenue)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5">
-                  <div className="text-[11px] text-[var(--muted)]">Order Sukses</div>
-                  <div className="text-base font-bold tabular-nums mt-1">{stats.successOrders}</div>
-                  <div className="text-[10px] text-[var(--muted)] mt-0.5">
+                <div className="rounded-xl nb-card-sm p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Order Sukses</div>
+                  <div className="text-lg font-bold tabular-nums mt-0.5">{stats.successOrders}</div>
+                  <div className="text-[10px] font-bold text-[var(--muted)] mt-0.5">
                     {stats.pendingOrders} pending
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5">
-                  <div className="text-[11px] text-[var(--muted)]">Stok Tersedia</div>
-                  <div className="text-base font-bold tabular-nums mt-1">{stats.availableStock}</div>
+                <div className="rounded-xl nb-card-sm p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Stok Tersedia</div>
+                  <div className="text-lg font-bold tabular-nums mt-0.5">{stats.availableStock}</div>
                 </div>
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5">
-                  <div className="text-[11px] text-[var(--muted)]">Total User</div>
-                  <div className="text-base font-bold tabular-nums mt-1 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-[var(--muted)]" />
+                <div className="rounded-xl nb-card-sm p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Total User</div>
+                  <div className="text-lg font-bold tabular-nums mt-0.5 flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-[var(--accent)]" />
                     {stats.totalUsers}
                   </div>
                 </div>
               </div>
 
               {lowStock.length > 0 && (
-                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                    <AlertTriangle className="w-4 h-4" />
+                <div className="rounded-xl border-2 border-amber-300 bg-amber-400/15 shadow-[3px_3px_0px_#78350F] p-3.5 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-200">
+                    <AlertTriangle className="w-4 h-4 stroke-[2.5]" />
                     Stok Menipis ({lowStock.length} varian)
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {lowStock.map((it) => (
                       <button
                         key={it.variantId}
@@ -608,9 +610,9 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                           setSelectedVariantId(it.variantId);
                           setTab('stock');
                         }}
-                        className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 transition text-left"
+                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border-2 border-amber-300/60 bg-[#0D1017] hover:border-amber-200 transition text-left"
                       >
-                        <span className="truncate">
+                        <span className="truncate font-semibold">
                           {it.productName} · {it.tier} ({it.durationMonths}b)
                         </span>
                         <span className="font-bold tabular-nums text-amber-300 shrink-0 ml-2">
@@ -622,8 +624,8 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2.5">
-                <div className="text-xs font-bold">Order Terbaru</div>
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider">Order Terbaru</div>
                 {recentOrders.length === 0 ? (
                   <div className="text-xs text-[var(--muted)] py-3 text-center">Belum ada order.</div>
                 ) : (
@@ -662,7 +664,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           {!needsSecret && tab === 'stock' && (
             <div className="space-y-4">
               {/* Daftar Produk */}
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-3">
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-xs font-bold">Daftar Produk ({accounts.length})</div>
@@ -672,7 +674,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   </div>
                   <button
                     onClick={openCreateProduct}
-                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] active:scale-95 transition"
+                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs uppercase tracking-wide nb-btn active:scale-95 transition"
                   >
                     <Plus className="w-3.5 h-3.5" /> Produk
                   </button>
@@ -735,7 +737,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-3">
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-3">
                 <div className="text-xs font-bold">Pilih Varian untuk Harga &amp; Stok</div>
                 <select
                   value={selectedVariantId}
@@ -759,7 +761,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   />
                   <button
                     onClick={handleSaveVariantPrice}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                    className="px-4 py-2 rounded-lg text-xs uppercase tracking-wide nb-btn"
                   >
                     Simpan Harga
                   </button>
@@ -776,7 +778,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2.5">
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-bold">
                   <PackagePlus className="w-4 h-4 text-[var(--accent)]" />
                   Tambah Stok (Bulk)
@@ -789,17 +791,17 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
                   placeholder={'akun1@mail.com|Pass#123|Profil 1 PIN 1111\nakun2@mail.com|Pass#456|Profil 2 PIN 2222'}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs font-mono outline-none focus:border-[var(--accent-border)]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs font-mono outline-none"
                 />
                 <button
                   onClick={handleAddBulkStock}
-                  className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                  className="w-full py-2.5 rounded-lg text-xs uppercase tracking-wide nb-btn"
                 >
                   Simpan Stok ke D1
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2">
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-2">
                 <div className="text-xs font-bold">Daftar Stok ({stockRows.length})</div>
                 {stockRows.length === 0 ? (
                   <div className="text-xs text-[var(--muted)] py-3 text-center">Belum ada stok pada varian ini.</div>
@@ -867,7 +869,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2.5"
+                      className="rounded-xl nb-card-sm p-3.5 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -910,7 +912,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                         />
                         <button
                           onClick={() => handleUpdatePpob(p, { price: Number(ppobDraftPrices[p.id]) })}
-                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                          className="px-3 py-1.5 rounded-lg text-xs uppercase tracking-wide nb-btn"
                         >
                           Simpan
                         </button>
@@ -950,7 +952,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 {orders.map((o) => (
                   <div
                     key={o.id}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex items-center justify-between gap-3 text-xs"
+                    className="rounded-xl nb-card-sm p-3.5 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="font-bold truncate">{o.title}</div>
@@ -979,7 +981,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
               {users.map((u) => (
                 <div
                   key={u.id}
-                  className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2.5 text-xs"
+                  className="rounded-xl nb-card-sm p-3.5 space-y-2.5 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -1024,7 +1026,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
           {/* TAB: PENGATURAN TOKO */}
           {!needsSecret && tab === 'settings' && (
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-4">
+            <div className="rounded-xl nb-card-sm p-4 space-y-4">
               <div className="flex items-center gap-2">
                 <Store className="w-4 h-4 text-[var(--accent)]" />
                 <div>
@@ -1044,7 +1046,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={settingsDraft.name}
                     onChange={(e) => setSettingsDraft((prev) => ({ ...prev, name: e.target.value }))}
                     placeholder="Contoh: KimStore"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1056,7 +1058,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={settingsDraft.tagline}
                     onChange={(e) => setSettingsDraft((prev) => ({ ...prev, tagline: e.target.value }))}
                     placeholder="Contoh: Akun Premium & PPOB"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1072,7 +1074,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                       setSettingsDraft((prev) => ({ ...prev, supportUsername: e.target.value.replace(/^@+/, '') }))
                     }
                     placeholder="Tanpa @, mis. kimstore_cs"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1086,7 +1088,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={settingsDraft.announcement}
                     onChange={(e) => setSettingsDraft((prev) => ({ ...prev, announcement: e.target.value }))}
                     placeholder="Kosongkan jika tidak ingin menampilkan banner di toko."
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
               </div>
@@ -1094,7 +1096,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
               <button
                 disabled={savingSettings}
                 onClick={handleSaveSettings}
-                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50 active:scale-[0.98] transition"
+                className="w-full py-2.5 rounded-lg text-xs uppercase tracking-wide nb-btn disabled:opacity-50 active:scale-[0.98] transition"
               >
                 {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan'}
               </button>
@@ -1110,7 +1112,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
             }}
             className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-xs"
           >
-            <div className="w-full max-w-lg rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 space-y-3 anim-sheet">
+            <div className="w-full max-w-lg rounded-t-2xl nb-sheet p-4 pb-7 space-y-3 anim-sheet">
               <div className="w-10 h-1 rounded-full bg-white/15 mx-auto" />
               <div>
                 <div className="text-[11px] text-[var(--muted)]">{editingOrder.id}</div>
@@ -1163,7 +1165,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 </button>
                 <button
                   onClick={handleSaveOrder}
-                  className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                  className="py-2.5 rounded-lg text-xs uppercase tracking-wide nb-btn"
                 >
                   Simpan
                 </button>
@@ -1180,7 +1182,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
             }}
             className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-xs"
           >
-            <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 space-y-3 anim-sheet">
+            <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-t-2xl nb-sheet p-4 pb-7 space-y-3 anim-sheet">
               <div className="w-10 h-1 rounded-full bg-white/15 mx-auto" />
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold">
@@ -1210,7 +1212,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={productModal.name}
                     onChange={(e) => setProductModal((prev) => ({ ...prev, name: e.target.value }))}
                     placeholder="Contoh: Akun Muse"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1221,7 +1223,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={productModal.tagline}
                     onChange={(e) => setProductModal((prev) => ({ ...prev, tagline: e.target.value }))}
                     placeholder="Contoh: Pro Plan · 1 Bulan"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1234,7 +1236,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={productModal.imageUrl}
                     onChange={(e) => setProductModal((prev) => ({ ...prev, imageUrl: e.target.value }))}
                     placeholder="https://example.com/logo.png"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
                   />
                 </div>
 
@@ -1355,7 +1357,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 <button
                   disabled={savingProduct}
                   onClick={handleSaveProduct}
-                  className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50"
+                  className="py-2.5 rounded-lg text-xs uppercase tracking-wide nb-btn disabled:opacity-50"
                 >
                   {savingProduct ? 'Menyimpan...' : 'Simpan Produk'}
                 </button>
@@ -1372,7 +1374,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
             }}
             className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-xs"
           >
-            <div className="w-full max-w-lg rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 space-y-3 anim-sheet">
+            <div className="w-full max-w-lg rounded-t-2xl nb-sheet p-4 pb-7 space-y-3 anim-sheet">
               <div className="w-10 h-1 rounded-full bg-white/15 mx-auto" />
               <div>
                 <div className="text-[11px] text-[var(--muted)]">Tambah Varian</div>
@@ -1432,7 +1434,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     value={variantModal.price}
                     onChange={(e) => setVariantModal((prev) => ({ ...prev, price: e.target.value }))}
                     placeholder="25000"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm tabular-nums outline-none focus:border-[var(--accent-border)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm tabular-nums outline-none"
                   />
                 </div>
               </div>
@@ -1447,7 +1449,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 <button
                   disabled={savingVariant}
                   onClick={handleSaveVariant}
-                  className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50"
+                  className="py-2.5 rounded-lg text-xs uppercase tracking-wide nb-btn disabled:opacity-50"
                 >
                   {savingVariant ? 'Menyimpan...' : 'Tambah Varian'}
                 </button>

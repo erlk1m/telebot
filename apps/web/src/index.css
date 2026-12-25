@@ -3,14 +3,16 @@
 :root {
   --accent: #C6F432;
   --accent-ink: #0A0B0F;
-  --accent-soft: rgba(198, 244, 50, 0.14);
-  --accent-border: rgba(198, 244, 50, 0.35);
-  --bg: #0A0B0F;
-  --card: #13161D;
-  --header: #0E1016;
-  --line: rgba(255, 255, 255, 0.08);
+  --accent-soft: rgba(198, 244, 50, 0.16);
+  --accent-border: #C6F432;
+  --bg: #11141C;
+  --card: #191D28;
+  --header: #11141C;
+  --line: #343C4E;
+  --border: #E8ECF4;
   --ink: #F4F6FA;
-  --muted: #8E95A5;
+  --muted: #9BA3B4;
+  --shadow: #000000;
 }
 
 * {
@@ -19,8 +21,109 @@
 
 body {
   background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Neo-Brutalist Surfaces */
+.nb-card {
+  background-color: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: 4px 4px 0px var(--shadow);
+}
+
+.nb-card-sm {
+  background-color: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: 3px 3px 0px var(--shadow);
+}
+
+.nb-card-accent {
+  border: 2px solid var(--accent);
+  box-shadow: 4px 4px 0px var(--accent);
+}
+
+.nb-card-flat {
+  background-color: var(--card);
+  border: 2px solid var(--line);
+}
+
+.nb-press {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+.nb-press:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow);
+}
+
+.nb-press-accent {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-press-accent:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--accent);
+}
+
+/* Neo-Brutalist Buttons */
+.nb-btn {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid #0A0B0F;
+  box-shadow: 3px 3px 0px var(--border);
+  font-weight: 700;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--border);
+}
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--border);
+}
+
+.nb-btn-ghost {
+  background-color: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0px var(--shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-btn-ghost:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--shadow);
+}
+
+/* Neo-Brutalist Inputs */
+.nb-input {
+  background-color: #0D1017;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.nb-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 3px 3px 0px var(--accent);
+}
+
+.nb-sheet {
+  background-color: var(--card);
+  border-top: 3px solid var(--border);
+  border-left: 2px solid var(--border);
+  border-right: 2px solid var(--border);
+  box-shadow: 0 -6px 0px rgba(0, 0, 0, 0.7);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -32,9 +135,9 @@ body {
 }
 
 @keyframes sheetUp {
-  from { transform: translateY(100%); opacity: 0.7; }
+  from { transform: translateY(100%); opacity: 0.75; }
   to { transform: translateY(0); opacity: 1; }
 }
 .anim-sheet {
-  animation: sheetUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

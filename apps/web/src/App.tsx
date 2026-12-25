@@ -65,14 +65,14 @@ function ProductThumb({
         src={product.imageUrl}
         alt={product.name}
         onError={() => setImgError(true)}
-        className={`${sizeClass} object-cover shrink-0 border border-[var(--line)] bg-[var(--bg)]`}
+        className={`${sizeClass} object-cover shrink-0 border-2 border-[var(--border)] bg-[var(--bg)] shadow-[2px_2px_0px_#000]`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} flex items-center justify-center font-bold text-white shrink-0`}
+      className={`${sizeClass} flex items-center justify-center font-bold text-white shrink-0 border-2 border-[#0A0B0F] shadow-[2px_2px_0px_var(--border)]`}
       style={{ backgroundColor: product.color }}
     >
       {product.badge}
@@ -326,29 +326,29 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex justify-center">
+    <div className="min-h-screen text-[var(--ink)] flex justify-center">
       <div className="w-full max-w-[430px] min-h-screen flex flex-col relative">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b border-[var(--line)] bg-[var(--header)]/95 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl flex items-center justify-center bg-[var(--accent)] text-[var(--accent-ink)]">
-              <Zap className="w-4 h-4" />
+        <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b-2 border-[var(--border)] bg-[var(--header)]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--accent)] text-[var(--accent-ink)] border-2 border-[#0A0B0F] shadow-[2px_2px_0px_var(--border)]">
+              <Zap className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div>
               <div className="flex items-center gap-1 leading-none">
-                <span className="text-sm font-bold tracking-tight">{store.name}</span>
-                <BadgeCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span className="text-sm font-bold tracking-tight uppercase">{store.name}</span>
+                <BadgeCheck className="w-4 h-4 text-[var(--accent)]" />
               </div>
-              <span className="text-[11px] text-[var(--muted)]">{store.tagline}</span>
+              <span className="text-[11px] font-medium text-[var(--muted)]">{store.tagline}</span>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {store.supportUsername && (
               <a
                 href={`https://t.me/${encodeURIComponent(store.supportUsername)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] active:scale-95 transition"
+                className="w-8 h-8 rounded-lg nb-btn-ghost flex items-center justify-center text-[var(--ink)]"
                 aria-label="Hubungi CS"
                 title={`CS @${store.supportUsername}`}
               >
@@ -361,9 +361,9 @@ export default function App() {
                   haptic('tap');
                   setView('admin');
                 }}
-                className="h-8 px-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center gap-1 text-xs font-semibold active:scale-95 transition"
+                className="h-8 px-2.5 rounded-lg nb-btn flex items-center gap-1 text-[11px] uppercase tracking-wide"
               >
-                <Shield className="w-3.5 h-3.5" /> Admin
+                <Shield className="w-3.5 h-3.5 stroke-[2.5]" /> Admin
               </button>
             )}
             <button
@@ -371,7 +371,7 @@ export default function App() {
                 haptic('tap');
                 loadAll();
               }}
-              className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] active:scale-95 transition"
+              className="w-8 h-8 rounded-lg nb-btn-ghost flex items-center justify-center text-[var(--ink)]"
               aria-label="Muat ulang"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -382,20 +382,20 @@ export default function App() {
         {/* Main Content */}
         <main className="flex-1 px-4 pt-4 pb-10 space-y-4">
           {store.announcement && (
-            <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 flex items-start gap-2.5 text-xs">
-              <Megaphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div className="rounded-xl nb-card-accent bg-[#1A2112] px-3.5 py-2.5 flex items-start gap-2.5 text-xs font-semibold">
+              <Megaphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2.5]" />
               <span className="leading-relaxed text-[var(--ink)]">{store.announcement}</span>
             </div>
           )}
 
           {/* Wallet Bar */}
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-xl nb-card p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                <Wallet className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                <Wallet className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span className="truncate">Saldo {user?.first_name || store.name}</span>
               </div>
-              <div className="text-xl font-bold tracking-tight tabular-nums mt-0.5">
+              <div className="text-2xl font-bold tracking-tight tabular-nums mt-0.5 text-[var(--ink)]">
                 {user ? formatRp(user.balance) : '—'}
               </div>
             </div>
@@ -404,7 +404,7 @@ export default function App() {
                 haptic('tap');
                 setSheet({ kind: 'topup' });
               }}
-              className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] active:scale-95 transition"
+              className="shrink-0 px-3.5 py-2 rounded-lg text-xs uppercase tracking-wide nb-btn"
             >
               + Top Up
             </button>
@@ -412,18 +412,18 @@ export default function App() {
 
           {/* Search */}
           <div className="relative">
-            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[2.5]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari Netflix, ChatGPT, pulsa, token PLN..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--card)] text-sm outline-none focus:border-[var(--accent-border)] transition"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl nb-input text-sm font-medium"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--ink)]"
                 aria-label="Hapus pencarian"
               >
                 <X className="w-4 h-4" />
@@ -432,7 +432,7 @@ export default function App() {
           </div>
 
           {/* Segmented Tabs */}
-          <div className="grid grid-cols-3 p-1 rounded-2xl border border-[var(--line)] bg-[var(--card)]">
+          <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-xl nb-card-sm">
             {(
               [
                 { id: 'akun', label: 'Akun' },
@@ -448,8 +448,10 @@ export default function App() {
                     haptic('tap');
                     setTab(t.id);
                   }}
-                  className={`py-2 rounded-xl text-xs font-semibold transition ${
-                    active ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--muted)]'
+                  className={`py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
+                    active
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-2 border-[#0A0B0F] shadow-[2px_2px_0px_var(--border)]'
+                      : 'text-[var(--muted)] border-2 border-transparent hover:text-[var(--ink)]'
                   }`}
                 >
                   {t.label}
@@ -459,26 +461,26 @@ export default function App() {
           </div>
 
           {error && (
-            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-300 space-y-2">
-              <div className="font-semibold">Tidak bisa terhubung ke API</div>
-              <p className="opacity-85">{error}</p>
-              <button onClick={loadAll} className="underline font-semibold">
+            <div className="rounded-xl border-2 border-red-400 bg-red-500/15 shadow-[3px_3px_0px_#7F1D1D] p-3.5 text-xs text-red-200 space-y-2">
+              <div className="font-bold uppercase tracking-wide">Tidak bisa terhubung ke API</div>
+              <p className="opacity-90">{error}</p>
+              <button onClick={loadAll} className="underline font-bold">
                 Coba lagi
               </button>
             </div>
           )}
 
-          {/* Tab: Akun Premium (Bento Showcase) */}
+          {/* Tab: Akun Premium (Neo-Brutalist Showcase) */}
           {tab === 'akun' && (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {loading && !accounts.length ? (
                 <div className="grid grid-cols-2 gap-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-32 rounded-2xl bg-[var(--card)] border border-[var(--line)] animate-pulse" />
+                    <div key={i} className="h-32 rounded-xl nb-card-flat animate-pulse" />
                   ))}
                 </div>
               ) : filteredAccounts.length === 0 ? (
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted)]">
+                <div className="rounded-xl nb-card-sm p-6 text-center text-xs font-bold text-[var(--muted)]">
                   Produk akun tidak ditemukan.
                 </div>
               ) : (
@@ -486,45 +488,45 @@ export default function App() {
                   {!search && filteredAccounts[0]?.featured && (
                     <button
                       onClick={() => openAccountSheet(filteredAccounts[0])}
-                      className="w-full text-left rounded-2xl border border-[var(--accent-border)] p-4 active:scale-[0.985] transition"
+                      className="w-full text-left rounded-xl nb-card-accent nb-press-accent p-4"
                       style={{
-                        background: `linear-gradient(135deg, ${filteredAccounts[0].color}26 0%, #13161D 62%)`,
+                        background: `linear-gradient(135deg, ${filteredAccounts[0].color}40 0%, #191D28 62%)`,
                       }}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <ProductThumb
                             product={filteredAccounts[0]}
-                            sizeClass="w-10 h-10 rounded-xl text-sm"
+                            sizeClass="w-11 h-11 rounded-lg text-sm"
                           />
                           <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold">{filteredAccounts[0].name}</span>
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-base font-bold">{filteredAccounts[0].name}</span>
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-[var(--accent)] text-[var(--accent-ink)] border border-[#0A0B0F]">
                                 <Sparkles className="w-3 h-3" /> Terlaris
                               </span>
                             </div>
-                            <div className="text-xs text-[var(--muted)] mt-0.5">{filteredAccounts[0].tagline}</div>
+                            <div className="text-xs font-medium text-[var(--muted)] mt-0.5">{filteredAccounts[0].tagline}</div>
                           </div>
                         </div>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-[var(--muted)] tabular-nums">
+                        <span className="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-[#0D1017] text-[var(--ink)] border border-[var(--border)] tabular-nums">
                           Stok {filteredAccounts[0].stock}
                         </span>
                       </div>
-                      <div className="flex items-end justify-between mt-4 pt-3 border-t border-[var(--line)]">
+                      <div className="flex items-end justify-between mt-4 pt-3 border-t-2 border-[var(--line)]">
                         <div>
-                          <div className="text-[11px] text-[var(--muted)]">Mulai dari</div>
-                          <div className="text-base font-bold tabular-nums">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Mulai dari</div>
+                          <div className="text-lg font-bold tabular-nums">
                             {filteredAccounts[0].variants.length
                               ? formatRp(Math.min(...filteredAccounts[0].variants.map((v) => v.price)))
                               : 'Belum ada harga'}
                             {filteredAccounts[0].variants.length > 0 && (
-                              <span className="text-xs font-normal text-[var(--muted)]"> /bln</span>
+                              <span className="text-xs font-semibold text-[var(--muted)]"> /bln</span>
                             )}
                           </div>
                         </div>
-                        <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]">
-                          Pilih Paket →
+                        <span className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-[var(--accent)] text-[var(--accent-ink)] border-2 border-[#0A0B0F] shadow-[2px_2px_0px_var(--border)]">
+                          Pilih →
                         </span>
                       </div>
                     </button>
@@ -543,29 +545,29 @@ export default function App() {
                         <button
                           key={item.id}
                           onClick={() => openAccountSheet(item)}
-                          className="text-left rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex flex-col justify-between gap-3 active:scale-[0.98] transition"
+                          className="text-left rounded-xl nb-card-sm nb-press p-3 flex flex-col justify-between gap-3"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <ProductThumb product={item} sizeClass="w-9 h-9 rounded-xl text-xs" />
+                            <ProductThumb product={item} sizeClass="w-10 h-10 rounded-lg text-xs" />
                             <span
-                              className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full tabular-nums ${
+                              className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md border tabular-nums ${
                                 item.stock === 0
-                                  ? 'bg-red-500/15 text-red-400'
+                                  ? 'bg-red-500/20 border-red-400 text-red-300'
                                   : low
-                                    ? 'bg-amber-500/15 text-amber-400'
-                                    : 'bg-white/5 text-[var(--muted)]'
+                                    ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+                                    : 'bg-[#0D1017] border-[var(--line)] text-[var(--accent)]'
                               }`}
                             >
                               {item.stock === 0 ? 'Habis' : low ? `Sisa ${item.stock}` : 'Ready'}
                             </span>
                           </div>
                           <div>
-                            <div className="text-sm font-semibold leading-snug">{item.name}</div>
-                            <div className="text-[11px] text-[var(--muted)] mt-0.5 truncate">{item.tagline}</div>
+                            <div className="text-sm font-bold leading-snug">{item.name}</div>
+                            <div className="text-[11px] font-medium text-[var(--muted)] mt-0.5 truncate">{item.tagline}</div>
                           </div>
-                          <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between">
-                            <span className="text-xs font-bold tabular-nums">{formatRp(minPrice)}</span>
-                            <span className="text-[11px] text-[var(--muted)]">{item.delivery}</span>
+                          <div className="pt-2 border-t-2 border-[var(--line)] flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold tabular-nums text-[var(--accent)]">{formatRp(minPrice)}</span>
+                            <span className="text-[10px] font-bold uppercase text-[var(--muted)]">{item.delivery}</span>
                           </div>
                         </button>
                       );
@@ -576,10 +578,10 @@ export default function App() {
             </div>
           )}
 
-          {/* Tab: PPOB (Input-First) */}
+          {/* Tab: PPOB (Neo-Brutalist Input-First) */}
           {tab === 'ppob' && (
             <div className="space-y-4">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                 {PPOB_CATS.map((c) => {
                   const active = ppobCat === c.id;
                   return (
@@ -590,10 +592,10 @@ export default function App() {
                         setPpobCat(c.id);
                         setPpobTarget(c.id === 'pln' ? '14029384712' : '081234567890');
                       }}
-                      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                      className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide border-2 transition ${
                         active
-                          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
-                          : 'bg-[var(--card)] border-[var(--line)] text-[var(--muted)]'
+                          ? 'bg-[var(--accent)] border-[#0A0B0F] text-[var(--accent-ink)] shadow-[2px_2px_0px_var(--border)]'
+                          : 'bg-[var(--card)] border-[var(--line)] text-[var(--muted)] hover:border-[var(--border)]'
                       }`}
                     >
                       {c.label}
@@ -602,9 +604,9 @@ export default function App() {
                 })}
               </div>
 
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2.5">
+              <div className="rounded-xl nb-card-sm p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[var(--muted)]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     {ppobCat === 'pln'
                       ? 'ID Pelanggan / No. Meter'
                       : ppobCat === 'ewallet'
@@ -613,10 +615,9 @@ export default function App() {
                   </span>
                   {detectedOp && (
                     <span
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                      style={{ backgroundColor: `${detectedOp.color}22`, color: detectedOp.color }}
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border border-[#0A0B0F]"
+                      style={{ backgroundColor: detectedOp.color, color: '#FFFFFF' }}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: detectedOp.color }} />
                       {detectedOp.name}
                     </span>
                   )}
@@ -626,31 +627,33 @@ export default function App() {
                   value={ppobTarget}
                   onChange={(e) => setPpobTarget(e.target.value)}
                   placeholder={ppobCat === 'pln' ? '14029384712' : '0812xxxxxxxx'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-base font-semibold tracking-wide tabular-nums outline-none focus:border-[var(--accent-border)]"
+                  className="w-full px-3.5 py-2.5 rounded-lg nb-input text-base font-bold font-mono tracking-wide tabular-nums"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {filteredPpob.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => openPpobSheet(p)}
-                    className={`text-left rounded-2xl border bg-[var(--card)] p-3 active:scale-[0.98] transition relative ${
-                      p.hot ? 'border-[var(--accent-border)]' : 'border-[var(--line)]'
+                    className={`text-left rounded-xl p-3 relative transition ${
+                      p.hot
+                        ? 'bg-[var(--card)] nb-card-accent nb-press-accent'
+                        : 'nb-card-sm nb-press'
                     }`}
                   >
                     {p.hot && (
-                      <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[var(--accent)] text-[var(--accent-ink)] border border-[#0A0B0F]">
                         Populer
                       </span>
                     )}
                     <div className="text-sm font-bold tabular-nums">{p.label}</div>
-                    <div className="text-[11px] text-[var(--muted)] mt-0.5">{p.sublabel}</div>
-                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[var(--line)]">
+                    <div className="text-[11px] font-medium text-[var(--muted)] mt-0.5">{p.sublabel}</div>
+                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t-2 border-[var(--line)]">
                       <span className="text-xs font-bold tabular-nums text-[var(--accent)]">
                         {formatRp(p.price)}
                       </span>
-                      <span className="text-[10px] text-[var(--muted)]">{p.eta}</span>
+                      <span className="text-[10px] font-bold text-[var(--muted)]">{p.eta}</span>
                     </div>
                   </button>
                 ))}
@@ -668,9 +671,9 @@ export default function App() {
                     <button
                       key={f}
                       onClick={() => setHistoryFilter(f)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border capitalize transition ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase border-2 transition ${
                         active
-                          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                          ? 'bg-[var(--accent)] border-[#0A0B0F] text-[var(--accent-ink)] shadow-[2px_2px_0px_var(--border)]'
                           : 'bg-[var(--card)] border-[var(--line)] text-[var(--muted)]'
                       }`}
                     >
@@ -681,11 +684,11 @@ export default function App() {
               </div>
 
               {filteredOrders.length === 0 ? (
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted)]">
+                <div className="rounded-xl nb-card-sm p-6 text-center text-xs font-bold text-[var(--muted)]">
                   Belum ada transaksi.
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {filteredOrders.map((o) => {
                     const ok = o.status === 'sukses';
                     const bad = o.status === 'gagal';
@@ -693,32 +696,32 @@ export default function App() {
                       <button
                         key={o.id}
                         onClick={() => setSheet({ kind: 'order', order: o })}
-                        className="w-full text-left rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-2 active:scale-[0.985] transition"
+                        className="w-full text-left rounded-xl nb-card-sm nb-press p-3.5 space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold truncate">{o.title}</div>
-                            <div className="text-[11px] text-[var(--muted)] truncate tabular-nums mt-0.5">
+                            <div className="text-sm font-bold truncate">{o.title}</div>
+                            <div className="text-[11px] font-mono text-[var(--muted)] truncate tabular-nums mt-0.5">
                               {o.target}
                             </div>
                           </div>
                           <span
-                            className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${
                               ok
-                                ? 'bg-emerald-500/15 text-emerald-400'
+                                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                                 : bad
-                                  ? 'bg-red-500/15 text-red-400'
-                                  : 'bg-amber-500/15 text-amber-400'
+                                  ? 'bg-red-500/20 border-red-400 text-red-300'
+                                  : 'bg-amber-400/20 border-amber-300 text-amber-200'
                             }`}
                           >
                             {o.status.replace('_', ' ')}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[var(--line)] text-xs">
-                          <span className="text-[var(--muted)] tabular-nums">
+                        <div className="flex items-center justify-between pt-2 border-t-2 border-[var(--line)] text-xs">
+                          <span className="text-[var(--muted)] font-mono tabular-nums">
                             {o.id} · {formatShortTime(o.createdAt)}
                           </span>
-                          <span className="font-bold tabular-nums">{formatRp(o.price)}</span>
+                          <span className="font-bold tabular-nums text-[var(--accent)]">{formatRp(o.price)}</span>
                         </div>
                       </button>
                     );
@@ -735,10 +738,10 @@ export default function App() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setSheet({ kind: 'none' });
             }}
-            className="fixed inset-0 z-30 flex items-end justify-center bg-black/65 backdrop-blur-xs"
+            className="fixed inset-0 z-30 flex items-end justify-center bg-black/75 backdrop-blur-[2px]"
           >
-            <div className="w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 anim-sheet">
-              <div className="w-10 h-1 rounded-full bg-white/15 mx-auto mb-3.5" />
+            <div className="w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar rounded-t-2xl nb-sheet p-4 pb-7 anim-sheet">
+              <div className="w-12 h-1.5 rounded-full bg-[var(--border)] mx-auto mb-3.5" />
 
               {sheet.kind === 'account' && (() => {
                 const tiers = Array.from(new Set(sheet.product.variants.map((v) => v.tier)));
@@ -827,7 +830,7 @@ export default function App() {
                       value={orderNote}
                       onChange={(e) => setOrderNote(e.target.value)}
                       placeholder="Catatan / email pribadi (opsional)"
-                      className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs outline-none focus:border-[var(--accent-border)]"
+                      className="w-full px-3 py-2.5 rounded-xl nb-input text-xs font-medium"
                     />
 
                     <div className="grid grid-cols-2 gap-2">
@@ -835,13 +838,13 @@ export default function App() {
                         <button
                           key={m}
                           onClick={() => setPayMethod(m)}
-                          className={`p-2.5 rounded-xl border text-left transition ${
+                          className={`p-2.5 rounded-xl border-2 text-left transition ${
                             payMethod === m
-                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
-                              : 'bg-[var(--bg)] border-[var(--line)]'
+                              ? 'bg-[var(--accent-soft)] border-[var(--accent)] shadow-[2px_2px_0px_var(--accent)]'
+                              : 'bg-[#0D1017] border-[var(--line)]'
                           }`}
                         >
-                          <div className="text-xs font-semibold">
+                          <div className="text-xs font-bold">
                             {m === 'saldo' ? 'Saldo Bot' : 'QRIS Instan'}
                           </div>
                           <div className="text-[11px] text-[var(--muted)] tabular-nums">
@@ -854,7 +857,7 @@ export default function App() {
                     <button
                       disabled={submitting || !activeVariant || activeVariant.stock === 0}
                       onClick={() => handlePayAccount(sheet.product)}
-                      className="w-full py-3 rounded-2xl text-sm font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-45 tabular-nums transition active:scale-[0.98]"
+                      className="w-full py-3 rounded-xl text-sm uppercase tracking-wide nb-btn disabled:opacity-45 tabular-nums"
                     >
                       {activeVariant?.stock === 0
                         ? 'Stok Varian Habis'
@@ -928,7 +931,7 @@ export default function App() {
                   <button
                     disabled={submitting}
                     onClick={() => handlePayPpob(sheet.product)}
-                    className="w-full py-3 rounded-2xl text-sm font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-45 tabular-nums"
+                    className="w-full py-3 rounded-xl text-sm uppercase tracking-wide nb-btn disabled:opacity-45 tabular-nums"
                   >
                     {submitting ? 'Memproses...' : `Konfirmasi & Bayar ${formatRp(sheet.product.price)}`}
                   </button>
@@ -939,25 +942,25 @@ export default function App() {
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                         Top Up Saldo
                       </span>
                       <h3 className="text-base font-bold mt-0.5">Pilih Nominal</h3>
                     </div>
                     <button
                       onClick={() => setSheet({ kind: 'none' })}
-                      className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-[var(--muted)]"
+                      className="w-8 h-8 rounded-lg nb-btn-ghost flex items-center justify-center"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-3">
                     {[25000, 50000, 100000, 250000].map((amt) => (
                       <button
                         key={amt}
                         disabled={submitting}
                         onClick={() => handleCreateTopup(amt)}
-                        className="py-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-bold tabular-nums active:scale-95 transition"
+                        className="py-3 rounded-xl nb-card-sm nb-press text-sm font-bold tabular-nums hover:border-[var(--accent)]"
                       >
                         + {formatRp(amt)}
                       </button>
@@ -970,26 +973,26 @@ export default function App() {
                 <div className="space-y-4 text-center">
                   <div className="flex items-start justify-between text-left">
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                         QRIS Pembayaran
                       </span>
-                      <h3 className="text-base font-bold tabular-nums">{formatRp(sheet.amount)}</h3>
+                      <h3 className="text-lg font-bold tabular-nums">{formatRp(sheet.amount)}</h3>
                     </div>
                     <button
                       onClick={() => setSheet({ kind: 'none' })}
-                      className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-[var(--muted)]"
+                      className="w-8 h-8 rounded-lg nb-btn-ghost flex items-center justify-center"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 space-y-2">
-                    <div className="text-xs text-[var(--muted)]">{sheet.title}</div>
-                    <div className="font-mono text-[11px] break-all opacity-75">{sheet.invoice.qrPayload}</div>
+                  <div className="rounded-xl border-2 border-[var(--line)] bg-[#0D1017] p-4 space-y-2">
+                    <div className="text-xs font-bold text-[var(--muted)]">{sheet.title}</div>
+                    <div className="font-mono text-[11px] break-all opacity-80">{sheet.invoice.qrPayload}</div>
                   </div>
                   <button
                     disabled={submitting}
                     onClick={handleSimulateQris}
-                    className="w-full py-3 rounded-2xl text-sm font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
+                    className="w-full py-3 rounded-xl text-sm uppercase tracking-wide nb-btn"
                   >
                     {submitting ? 'Memverifikasi...' : 'Simulasikan Pembayaran Sukses'}
                   </button>
