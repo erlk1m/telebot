@@ -75,7 +75,23 @@ curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
 ```
 Di `@BotFather` → `/mybots` → pilih bot → **Bot Settings** → **Menu Button** → masukkan URL Cloudflare Pages kamu.
 
-## 4. Integrasi PPOB (Digiflazz) & Payment Gateway
+## 4. Auto-Deploy via GitHub Actions
+
+Workflow sudah tersedia di `.github/workflows/deploy.yml` dan otomatis berjalan setiap `git push` ke branch `master` (typecheck → migrasi D1 → deploy Worker → deploy Pages).
+
+Atur di **GitHub Repo → Settings → Secrets and variables → Actions**:
+
+**Secrets (wajib):**
+- `CLOUDFLARE_API_TOKEN` — token Cloudflare dengan izin *Workers Scripts (Edit)*, *D1 (Edit)*, dan *Cloudflare Pages (Edit)*.
+- `CLOUDFLARE_ACCOUNT_ID` — Account ID Cloudflare kamu.
+
+**Variables:**
+- `VITE_API_URL` — URL Worker API kamu (mis. `https://nusavault-api.<subdomain>.workers.dev`).
+- `CLOUDFLARE_PAGES_PROJECT` *(opsional)* — nama project Pages (default: `nusavault-store`).
+
+Pastikan `database_id` di `apps/api/wrangler.toml` sudah diganti dengan ID D1 asli sebelum workflow dijalankan.
+
+## 5. Integrasi PPOB (Digiflazz) & Payment Gateway
 
 - **Akun Premium** berjalan **100% di Cloudflare** (stok ada di D1).
 - **PPOB** menggunakan adapter di `apps/api/src/providers/ppob.ts`. Secara default berjalan dengan `PPOB_PROVIDER=mock`.
