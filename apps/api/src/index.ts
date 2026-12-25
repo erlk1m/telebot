@@ -9,6 +9,7 @@ import { createBot, sendOrderReceipt } from './bot';
 import { getPpobProvider } from './providers/ppob';
 import { getPaymentProvider } from './providers/payment';
 import { adminRoutes, isAdminTelegramId } from './routes/admin';
+import { getStoreSettings } from './lib/settings';
 
 type Variables = {
   tgUser: TelegramUser;
@@ -44,7 +45,7 @@ app.get('/api/health', (c) =>
 
 // Public catalog (accounts + variants + live stock count, and PPOB products)
 app.get('/api/catalog', async (c) => {
-  const [productsRes, variantsRes, stockRes, ppobRes] = await Promise.all([
+  const [productsRes, variantsRes, stockRes, ppobRes, store] = await Promise.all([
     c.env.DB.prepare(
       'SELECT id, name, tagline, badge, color, warranty, delivery, note, featured FROM account_products WHERE active = 1 ORDER BY sort_order ASC'
     ).all<{
@@ -76,6 +77,7 @@ app.get('/api/catalog', async (c) => {
       eta: string;
       is_hot: number;
     }>(),
+    getStoreSettings(c.env),
   ]);
 
   const stockMap = new Map<string, number>();
@@ -113,7 +115,7 @@ app.get('/api/catalog', async (c) => {
     hot: Boolean(p.is_hot),
   }));
 
-  return c.json({ accounts, ppob });
+  return c.json({ store, accounts, ppob });
 });
 
 // Telegram webhook

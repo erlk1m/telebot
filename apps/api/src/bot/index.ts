@@ -1,6 +1,7 @@
 import { Bot, InlineKeyboard } from 'grammy';
 import type { Env, OrderRow, OrderSecret } from '../types';
 import { isAdminTelegramId } from '../routes/admin';
+import { getStoreSettings } from '../lib/settings';
 
 function formatRp(amount: number): string {
   return `Rp ${Number(amount).toLocaleString('id-ID')}`;
@@ -8,7 +9,6 @@ function formatRp(amount: number): string {
 
 export function createBot(env: Env): Bot {
   const bot = new Bot(env.BOT_TOKEN);
-  const appName = env.APP_NAME || 'NusaVault';
   const miniAppUrl = env.MINI_APP_URL || 'https://your-project.pages.dev';
 
   bot.command('start', async (ctx) => {
@@ -22,9 +22,10 @@ export function createBot(env: Env): Bot {
         .run();
     }
 
-    const kb = new InlineKeyboard().webApp(`Buka ${appName}`, miniAppUrl);
+    const store = await getStoreSettings(env);
+    const kb = new InlineKeyboard().webApp(`Buka ${store.name}`, miniAppUrl);
     await ctx.reply(
-      `Halo *${escapeMd(user?.first_name || 'Kak')}*\\! Selamat datang di *${escapeMd(appName)}*\\.\n\n` +
+      `Halo *${escapeMd(user?.first_name || 'Kak')}*\\! Selamat datang di *${escapeMd(store.name)}*\\.\n\n` +
         `Pilih *Akun Premium* atau *PPOB* \\(Pulsa, Data, Token PLN, E\\-Wallet\\) langsung dari Mini App di bawah\\.`,
       {
         parse_mode: 'MarkdownV2',

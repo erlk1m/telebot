@@ -136,3 +136,10 @@ export interface AdminUserRow {
   createdAt: string;
 }
 
+export interface StoreSettings {
+  name: string;
+  tagline: string;
+  supportUsername: string;
+  announcement: string;
+}
+

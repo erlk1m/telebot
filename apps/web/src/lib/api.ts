@@ -12,6 +12,7 @@ import type {
   OrderSecret,
   PpobProduct,
   QrisInvoice,
+  StoreSettings,
   UserProfile,
 } from '../types';
 
@@ -63,7 +64,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  getCatalog: () => request<{ accounts: AccountProduct[]; ppob: PpobProduct[] }>('/api/catalog'),
+  getCatalog: () => request<{ store?: StoreSettings; accounts: AccountProduct[]; ppob: PpobProduct[] }>('/api/catalog'),
   getMe: () => request<{ user: UserProfile; isAdmin?: boolean }>('/api/me'),
   getOrders: () => request<{ orders: OrderItem[] }>('/api/orders'),
   createAccountOrder: (payload: { variantId: string; paymentMethod: 'saldo' | 'qris'; note?: string }) =>
@@ -145,5 +146,11 @@ export const adminApi = {
     request<{ ok: boolean; balance: number }>(`/api/admin/users/${userId}/balance`, {
       method: 'POST',
       body: JSON.stringify({ delta }),
+    }),
+  getSettings: () => request<{ settings: StoreSettings }>('/api/admin/settings'),
+  updateSettings: (payload: Partial<StoreSettings>) =>
+    request<{ ok: boolean; settings: StoreSettings }>('/api/admin/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     }),
 };

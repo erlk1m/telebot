@@ -3,6 +3,7 @@ import type { Env, OrderRow, OrderSecret, OrderStatus } from '../types';
 import { safeEqual } from '../lib/crypto';
 import { verifyTelegramInitData } from '../lib/telegram-auth';
 import { sendOrderReceipt } from '../bot';
+import { getStoreSettings, updateStoreSettings, type StoreSettings } from '../lib/settings';
 
 export function isAdminTelegramId(env: Env, telegramId: number): boolean {
   const list = (env.ADMIN_TELEGRAM_IDS || '')
@@ -467,4 +468,19 @@ adminRoutes.post('/users/:id/balance', async (c) => {
     .first<{ balance: number }>();
 
   return c.json({ ok: true, balance: Number(user?.balance ?? 0) });
+});
+
+// Store settings
+adminRoutes.get('/settings', async (c) => {
+  const settings = await getStoreSettings(c.env);
+  return c.json({ settings });
+});
+
+adminRoutes.patch('/settings', async (c) => {
+  const body = (await c.req.json()) as Partial<StoreSettings>;
+  if (body.name !== undefined && (!body.name.trim() || body.name.trim().length > 40)) {
+    return c.json({ error: 'Nama toko wajib diisi (maks 40 karakter).' }, 400);
+  }
+  const settings = await updateStoreSettings(c.env, body);
+  return c.json({ ok: true, settings });
 });

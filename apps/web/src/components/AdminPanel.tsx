@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
+  Store,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -22,9 +23,10 @@ import type {
   AdminUserRow,
   LowStockItem,
   OrderItem,
+  StoreSettings,
 } from '../types';
 
-type AdminTab = 'overview' | 'stock' | 'ppob' | 'orders' | 'users';
+type AdminTab = 'overview' | 'stock' | 'ppob' | 'orders' | 'users' | 'settings';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -63,6 +65,14 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [balanceDeltas, setBalanceDeltas] = useState<Record<number, string>>({});
+
+  const [settingsDraft, setSettingsDraft] = useState<StoreSettings>({
+    name: '',
+    tagline: '',
+    supportUsername: '',
+    announcement: '',
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -118,6 +128,11 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
     setUsers(res.users);
   };
 
+  const loadSettings = async () => {
+    const res = await adminApi.getSettings();
+    setSettingsDraft(res.settings);
+  };
+
   const refreshTab = async (targetTab: AdminTab = tab) => {
     setLoading(true);
     setError(null);
@@ -128,6 +143,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
       else if (targetTab === 'ppob') await loadPpob();
       else if (targetTab === 'orders') await loadOrders();
       else if (targetTab === 'users') await loadUsers();
+      else if (targetTab === 'settings') await loadSettings();
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -252,6 +268,25 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
     await refreshTab(tab);
   };
 
+  const handleSaveSettings = async () => {
+    if (!settingsDraft.name.trim()) {
+      showToast('Nama toko wajib diisi');
+      return;
+    }
+    setSavingSettings(true);
+    try {
+      const res = await adminApi.updateSettings(settingsDraft);
+      setSettingsDraft(res.settings);
+      haptic('success');
+      showToast('Pengaturan toko disimpan');
+    } catch (err) {
+      haptic('error');
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan pengaturan');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const allVariants = accounts.flatMap((a) =>
     a.variants.map((v) => ({
       ...v,
@@ -299,6 +334,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                 { id: 'ppob', label: 'PPOB' },
                 { id: 'orders', label: 'Order' },
                 { id: 'users', label: 'User' },
+                { id: 'settings', label: 'Pengaturan' },
               ] as { id: AdminTab; label: string }[]
             ).map((t) => {
               const active = tab === t.id;
@@ -724,6 +760,85 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* TAB: PENGATURAN TOKO */}
+          {!needsSecret && tab === 'settings' && (
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-4">
+              <div className="flex items-center gap-2">
+                <Store className="w-4 h-4 text-[var(--accent)]" />
+                <div>
+                  <div className="text-sm font-bold">Pengaturan Toko</div>
+                  <div className="text-[11px] text-[var(--muted)]">
+                    Perubahan otomatis tampil di Mini App dan sapaan bot Telegram.
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block text-[var(--muted)] mb-1 font-medium">Nama Toko</label>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={settingsDraft.name}
+                    onChange={(e) => setSettingsDraft((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Contoh: KimStore"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[var(--muted)] mb-1 font-medium">Tagline / Subjudul</label>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={settingsDraft.tagline}
+                    onChange={(e) => setSettingsDraft((prev) => ({ ...prev, tagline: e.target.value }))}
+                    placeholder="Contoh: Akun Premium & PPOB"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[var(--muted)] mb-1 font-medium">
+                    Username CS Telegram <span className="opacity-70">(opsional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={settingsDraft.supportUsername}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({ ...prev, supportUsername: e.target.value.replace(/^@+/, '') }))
+                    }
+                    placeholder="Tanpa @, mis. kimstore_cs"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[var(--muted)] mb-1 font-medium">
+                    Banner Pengumuman <span className="opacity-70">(opsional)</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={200}
+                    value={settingsDraft.announcement}
+                    onChange={(e) => setSettingsDraft((prev) => ({ ...prev, announcement: e.target.value }))}
+                    placeholder="Kosongkan jika tidak ingin menampilkan banner di toko."
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+              </div>
+
+              <button
+                disabled={savingSettings}
+                onClick={handleSaveSettings}
+                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50 active:scale-[0.98] transition"
+              >
+                {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan'}
+              </button>
             </div>
           )}
         </main>

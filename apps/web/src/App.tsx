@@ -3,6 +3,8 @@ import {
   BadgeCheck,
   Check,
   Copy,
+  Megaphone,
+  MessageCircle,
   RefreshCw,
   Search,
   Shield,
@@ -23,6 +25,7 @@ import type {
   PpobCategory,
   PpobProduct,
   QrisInvoice,
+  StoreSettings,
   UserProfile,
 } from './types';
 
@@ -57,6 +60,12 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [store, setStore] = useState<StoreSettings>({
+    name: 'NusaVault',
+    tagline: 'Akun Premium & PPOB',
+    supportUsername: '',
+    announcement: '',
+  });
   const [accounts, setAccounts] = useState<AccountProduct[]>([]);
   const [ppob, setPpob] = useState<PpobProduct[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
@@ -92,6 +101,10 @@ export default function App() {
         api.getMe(),
         api.getOrders(),
       ]);
+      if (catRes.store) {
+        setStore(catRes.store);
+        document.title = `${catRes.store.name} — ${catRes.store.tagline}`;
+      }
       setAccounts(catRes.accounts);
       setPpob(catRes.ppob);
       setUser(meRes.user);
@@ -226,7 +239,7 @@ export default function App() {
       haptic('tap');
       setSheet({
         kind: 'qris',
-        title: 'Top Up Saldo NusaVault',
+        title: `Top Up Saldo ${store.name}`,
         amount: res.amount,
         invoice: res.qris,
         topupId: res.topupId,
@@ -289,13 +302,25 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center gap-1 leading-none">
-                <span className="text-sm font-bold tracking-tight">NusaVault</span>
+                <span className="text-sm font-bold tracking-tight">{store.name}</span>
                 <BadgeCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
               </div>
-              <span className="text-[11px] text-[var(--muted)]">Akun Premium &amp; PPOB</span>
+              <span className="text-[11px] text-[var(--muted)]">{store.tagline}</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
+            {store.supportUsername && (
+              <a
+                href={`https://t.me/${encodeURIComponent(store.supportUsername)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] active:scale-95 transition"
+                aria-label="Hubungi CS"
+                title={`CS @${store.supportUsername}`}
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+              </a>
+            )}
             {isAdmin && (
               <button
                 onClick={() => {
@@ -322,12 +347,19 @@ export default function App() {
 
         {/* Main Content */}
         <main className="flex-1 px-4 pt-4 pb-10 space-y-4">
+          {store.announcement && (
+            <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 flex items-start gap-2.5 text-xs">
+              <Megaphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+              <span className="leading-relaxed text-[var(--ink)]">{store.announcement}</span>
+            </div>
+          )}
+
           {/* Wallet Bar */}
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
                 <Wallet className="w-3.5 h-3.5" />
-                <span className="truncate">Saldo {user?.first_name || 'NusaVault'}</span>
+                <span className="truncate">Saldo {user?.first_name || store.name}</span>
               </div>
               <div className="text-xl font-bold tracking-tight tabular-nums mt-0.5">
                 {user ? formatRp(user.balance) : '—'}
