@@ -44,7 +44,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (tg?.initData) {
     headers['X-Telegram-Init-Data'] = tg.initData;
-  } else {
+  } else if (import.meta.env.DEV) {
     headers['X-Dev-User-Id'] = '100001';
     headers['X-Dev-User-Name'] = 'Erl (Dev)';
   }

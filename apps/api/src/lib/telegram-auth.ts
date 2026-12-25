@@ -17,12 +17,10 @@ export async function verifyTelegramInitData(
   if (!hash) return null;
 
   const authDateRaw = params.get('auth_date');
-  if (authDateRaw) {
-    const authDate = Number(authDateRaw);
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (!Number.isFinite(authDate) || nowSec - authDate > maxAgeSeconds) {
-      return null;
-    }
+  const authDate = Number(authDateRaw);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!authDateRaw || !Number.isFinite(authDate) || nowSec - authDate > maxAgeSeconds || authDate > nowSec + 300) {
+    return null;
   }
 
   params.delete('hash');

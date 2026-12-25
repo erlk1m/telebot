@@ -73,16 +73,16 @@ export async function sendOrderReceipt(env: Env, order: OrderRow): Promise<void>
   const secret: OrderSecret = order.secret_json ? (JSON.parse(order.secret_json) as OrderSecret) : {};
   const lines = [
     `*Transaksi ${order.status === 'sukses' ? 'Berhasil' : order.status === 'gagal' ? 'Gagal' : 'Diproses'}*`,
-    `ID: \`${order.id}\``,
+    `ID: \`${escapeMdCode(order.id)}\``,
     `Produk: ${escapeMd(order.title)}`,
     `Tujuan: ${escapeMd(order.target)}`,
     `Total: *${escapeMd(formatRp(order.price))}*`,
   ];
 
-  if (secret.email) lines.push(`\nEmail: \`${secret.email}\``);
-  if (secret.pass) lines.push(`Password: \`${secret.pass}\``);
-  if (secret.token) lines.push(`\nToken PLN:\n\`${secret.token}\``);
-  if (secret.sn) lines.push(`\nSN: \`${secret.sn}\``);
+  if (secret.email) lines.push(`\nEmail: \`${escapeMdCode(secret.email)}\``);
+  if (secret.pass) lines.push(`Password: \`${escapeMdCode(secret.pass)}\``);
+  if (secret.token) lines.push(`\nToken PLN:\n\`${escapeMdCode(secret.token)}\``);
+  if (secret.sn) lines.push(`\nSN: \`${escapeMdCode(secret.sn)}\``);
   if (secret.note) lines.push(`\nCatatan: ${escapeMd(secret.note)}`);
 
   const kb = new InlineKeyboard();
@@ -103,4 +103,8 @@ export async function sendOrderReceipt(env: Env, order: OrderRow): Promise<void>
 
 function escapeMd(value: string): string {
   return String(value).replace(/[_*[\]()~`>#+\-=|{}.!]/g, '\\$&');
+}
+
+function escapeMdCode(value: string): string {
+  return String(value).replace(/([`\\])/g, '\\$1');
 }

@@ -25,7 +25,7 @@ app.use('/api/*', async (c, next) => {
   return cors({
     origin: (origin) => {
       if (!origin) return allowed[0] || '*';
-      return allowed.includes(origin) ? origin : allowed[0] || '';
+      return allowed.includes(origin) ? origin : '';
     },
     allowHeaders: ['Content-Type', 'X-Telegram-Init-Data', 'X-Dev-User-Id', 'X-Dev-User-Name', 'X-Admin-Secret'],
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -119,7 +119,11 @@ app.get('/api/catalog', async (c) => {
 // Telegram webhook
 app.post('/api/webhooks/telegram', async (c) => {
   const expectedSecret = c.env.TELEGRAM_WEBHOOK_SECRET;
-  if (expectedSecret) {
+  if (!expectedSecret) {
+    if (c.env.ALLOW_DEV_AUTH !== 'true') {
+      return c.json({ error: 'TELEGRAM_WEBHOOK_SECRET belum dikonfigurasi.' }, 503);
+    }
+  } else {
     const headerSecret = c.req.header('X-Telegram-Bot-Api-Secret-Token') || '';
     if (!safeEqual(headerSecret, expectedSecret)) {
       return c.json({ error: 'Unauthorized webhook' }, 401);
@@ -133,7 +137,11 @@ app.post('/api/webhooks/telegram', async (c) => {
 app.post('/api/webhooks/digiflazz', async (c) => {
   const rawBody = await c.req.text();
   const secret = c.env.DIGIFLAZZ_WEBHOOK_SECRET;
-  if (secret) {
+  if (!secret) {
+    if (c.env.ALLOW_DEV_AUTH !== 'true') {
+      return c.json({ error: 'DIGIFLAZZ_WEBHOOK_SECRET belum dikonfigurasi.' }, 503);
+    }
+  } else {
     const sigHeader = c.req.header('X-Hub-Signature') || '';
     const expected = 'sha1=' + createHmac('sha1', secret).update(rawBody).digest('hex');
     if (!safeEqual(sigHeader, expected)) {
@@ -155,23 +163,40 @@ app.post('/api/webhooks/digiflazz', async (c) => {
   const order = await c.env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(refId).first<OrderRow>();
   if (!order) return c.json({ ok: true });
 
+  // Idempotency: ignore callbacks for already-finalized orders
+  if (order.status === 'sukses' || order.status === 'gagal') {
+    return c.json({ ok: true, skipped: true });
+  }
+
   const newStatus = statusRaw === 'sukses' ? 'sukses' : statusRaw === 'gagal' ? 'gagal' : 'diproses';
   const secretObj: OrderSecret = payload.data?.sn
     ? order.title.toLowerCase().includes('pln')
       ? { token: payload.data.sn }
       : { sn: payload.data.sn }
     : {};
+  const secretJsonUpdate = Object.keys(secretObj).length ? JSON.stringify(secretObj) : null;
 
-  await c.env.DB.prepare(
-    `UPDATE orders SET status = ?, secret_json = COALESCE(?, secret_json), updated_at = datetime('now') WHERE id = ?`
+  const updateRes = await c.env.DB.prepare(
+    `UPDATE orders SET status = ?, secret_json = COALESCE(?, secret_json), updated_at = datetime('now')
+     WHERE id = ? AND status NOT IN ('sukses', 'gagal')`
   )
-    .bind(newStatus, Object.keys(secretObj).length ? JSON.stringify(secretObj) : null, order.id)
+    .bind(newStatus, secretJsonUpdate, order.id)
     .run();
+
+  if (!updateRes.meta.changes) {
+    return c.json({ ok: true, skipped: true });
+  }
+
+  if (newStatus === 'gagal' && order.payment_method === 'saldo') {
+    await c.env.DB.prepare(`UPDATE users SET balance = balance + ?, updated_at = datetime('now') WHERE id = ?`)
+      .bind(order.price, order.user_id)
+      .run();
+  }
 
   const updated: OrderRow = {
     ...order,
     status: newStatus,
-    secret_json: Object.keys(secretObj).length ? JSON.stringify(secretObj) : order.secret_json,
+    secret_json: secretJsonUpdate ?? order.secret_json,
   };
   await sendOrderReceipt(c.env, updated);
 
@@ -448,18 +473,35 @@ app.post('/api/orders/:id/mock-pay', requireUser, async (c) => {
   if (!order) return c.json({ error: 'Pesanan tidak ditemukan.' }, 404);
   if (order.status !== 'menunggu_bayar') return c.json({ order: formatOrderResponse(order) });
 
-  if (order.kind === 'akun') {
-    const fulfilled = await fulfillAccountOrder(c.env, order);
+  // Atomic claim so concurrent requests cannot double-fulfill
+  const claim = await c.env.DB.prepare(
+    `UPDATE orders SET status = 'diproses', updated_at = datetime('now')
+     WHERE id = ? AND user_id = ? AND status = 'menunggu_bayar'`
+  )
+    .bind(orderId, tgUser.id)
+    .run();
+
+  if (!claim.meta.changes) {
+    const latest = await c.env.DB.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
+      .bind(orderId, tgUser.id)
+      .first<OrderRow>();
+    return c.json({ order: formatOrderResponse(latest ?? order) });
+  }
+
+  const claimedOrder: OrderRow = { ...order, status: 'diproses' };
+
+  if (claimedOrder.kind === 'akun') {
+    const fulfilled = await fulfillAccountOrder(c.env, claimedOrder);
     return c.json({ order: formatOrderResponse(fulfilled) });
   }
 
   const prod = await c.env.DB.prepare('SELECT sku_code, category FROM ppob_products WHERE id = ?')
-    .bind(order.product_id)
+    .bind(claimedOrder.product_id)
     .first<{ sku_code: string; category: 'pulsa' | 'data' | 'pln' | 'ewallet' }>();
 
   const fulfilled = await fulfillPpobOrder(
     c.env,
-    order,
+    claimedOrder,
     prod?.sku_code || 'MOCK',
     prod?.category || 'pulsa'
   );
@@ -503,12 +545,20 @@ app.post('/api/topups/:id/mock-pay', requireUser, async (c) => {
 
   if (!topup) return c.json({ error: 'Top up tidak ditemukan.' }, 404);
   if (topup.status === 'pending') {
-    await c.env.DB.batch([
-      c.env.DB.prepare(`UPDATE topups SET status = 'paid' WHERE id = ? AND status = 'pending'`).bind(topupId),
-      c.env.DB.prepare(
+    // Atomic status transition first to prevent double-credit on concurrent requests
+    const claim = await c.env.DB.prepare(
+      `UPDATE topups SET status = 'paid' WHERE id = ? AND user_id = ? AND status = 'pending'`
+    )
+      .bind(topupId, tgUser.id)
+      .run();
+
+    if (claim.meta.changes) {
+      await c.env.DB.prepare(
         `UPDATE users SET balance = balance + ?, updated_at = datetime('now') WHERE id = ?`
-      ).bind(topup.amount, tgUser.id),
-    ]);
+      )
+        .bind(topup.amount, tgUser.id)
+        .run();
+    }
   }
 
   const user = await c.env.DB.prepare('SELECT balance FROM users WHERE id = ?')
@@ -520,40 +570,49 @@ app.post('/api/topups/:id/mock-pay', requireUser, async (c) => {
 
 // Fulfillment helpers
 async function fulfillAccountOrder(env: Env, order: OrderRow): Promise<OrderRow> {
-  const stock = await env.DB.prepare(
-    `SELECT id, credential_email, credential_pass, extra_note
-     FROM account_stock WHERE variant_id = ? AND is_sold = 0 ORDER BY id ASC LIMIT 1`
-  )
-    .bind(order.product_id)
-    .first<{ id: number; credential_email: string; credential_pass: string; extra_note: string | null }>();
+  let reserved: { credential_email: string; credential_pass: string; extra_note: string | null } | null = null;
 
-  if (!stock) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const stock = await env.DB.prepare(
+      `SELECT id, credential_email, credential_pass, extra_note
+       FROM account_stock WHERE variant_id = ? AND is_sold = 0 ORDER BY id ASC LIMIT 1`
+    )
+      .bind(order.product_id)
+      .first<{ id: number; credential_email: string; credential_pass: string; extra_note: string | null }>();
+
+    if (!stock) break;
+
+    const reserve = await env.DB.prepare(
+      `UPDATE account_stock SET is_sold = 1, sold_order_id = ? WHERE id = ? AND is_sold = 0`
+    )
+      .bind(order.id, stock.id)
+      .run();
+
+    if (reserve.meta.changes) {
+      reserved = stock;
+      break;
+    }
+  }
+
+  if (!reserved) {
     // Refund if paid via saldo
     if (order.payment_method === 'saldo') {
-      await env.DB.prepare('UPDATE users SET balance = balance + ? WHERE id = ?')
+      await env.DB.prepare(`UPDATE users SET balance = balance + ?, updated_at = datetime('now') WHERE id = ?`)
         .bind(order.price, order.user_id)
         .run();
     }
     await env.DB.prepare(`UPDATE orders SET status = 'gagal', updated_at = datetime('now') WHERE id = ?`)
       .bind(order.id)
       .run();
-    return { ...order, status: 'gagal' };
-  }
-
-  const reserve = await env.DB.prepare(
-    `UPDATE account_stock SET is_sold = 1, sold_order_id = ? WHERE id = ? AND is_sold = 0`
-  )
-    .bind(order.id, stock.id)
-    .run();
-
-  if (!reserve.meta.changes) {
-    return { ...order, status: 'diproses' };
+    const failedOrder: OrderRow = { ...order, status: 'gagal' };
+    await sendOrderReceipt(env, failedOrder);
+    return failedOrder;
   }
 
   const secret: OrderSecret = {
-    email: stock.credential_email,
-    pass: stock.credential_pass,
-    note: stock.extra_note || undefined,
+    email: reserved.credential_email,
+    pass: reserved.credential_pass,
+    note: reserved.extra_note || undefined,
   };
   const secretJson = JSON.stringify(secret);
 

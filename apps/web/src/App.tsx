@@ -1016,6 +1016,13 @@ export default function App() {
                     </div>
                   )}
 
+                  {sheet.order.secret?.note && (
+                    <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5 text-xs">
+                      <div className="text-[11px] text-[var(--muted)] mb-1">Catatan</div>
+                      <div className="font-medium leading-relaxed">{sheet.order.secret.note}</div>
+                    </div>
+                  )}
+
                   <button
                     onClick={() => setSheet({ kind: 'none' })}
                     className="w-full py-2.5 rounded-2xl text-xs font-bold bg-white/10"

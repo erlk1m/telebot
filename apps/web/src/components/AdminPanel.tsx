@@ -206,7 +206,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
   const handleSaveOrder = async () => {
     if (!editingOrder) return;
-    let parsedSecret = undefined;
+    let parsedSecret: OrderItem['secret'] = null;
     if (orderSecretDraft.trim()) {
       try {
         parsedSecret = JSON.parse(orderSecretDraft);
