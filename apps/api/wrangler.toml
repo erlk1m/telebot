@@ -1,0 +1,20 @@
+name = "nusavault-api"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_NAME = "NusaVault"
+MINI_APP_URL = "https://your-project.pages.dev"
+ALLOWED_ORIGINS = "https://your-project.pages.dev,http://localhost:5173"
+ALLOW_DEV_AUTH = "false"
+PPOB_PROVIDER = "mock"
+PAYMENT_PROVIDER = "mock"
+
+# Uncomment and replace database_id after running:
+# npx wrangler d1 create nusavault-db
+[[d1_databases]]
+binding = "DB"
+database_name = "nusavault-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

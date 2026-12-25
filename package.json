@@ -1,0 +1,19 @@
+{
+  "name": "nusavault-telebot",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm -w apps/web run dev",
+    "dev:api": "npm -w apps/api run dev",
+    "build": "npm -w apps/web run build && npm -w apps/api run typecheck",
+    "build:web": "npm -w apps/web run build",
+    "typecheck": "npm -w apps/api run typecheck && npm -w apps/web run typecheck",
+    "db:migrate:local": "npm -w apps/api run db:migrate:local",
+    "db:migrate:remote": "npm -w apps/api run db:migrate:remote",
+    "deploy:api": "npm -w apps/api run deploy",
+    "deploy:web": "npm -w apps/web run deploy"
+  }
+}

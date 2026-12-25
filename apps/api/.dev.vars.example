@@ -1,0 +1,14 @@
+BOT_TOKEN=123456789:replace-with-botfather-token
+TELEGRAM_WEBHOOK_SECRET=replace-with-random-secret
+MINI_APP_URL=http://localhost:5173
+ALLOWED_ORIGINS=http://localhost:5173
+ALLOW_DEV_AUTH=true
+PPOB_PROVIDER=mock
+PAYMENT_PROVIDER=mock
+
+# Opsional saat siap connect Digiflazz (via static IP relay jika diperlukan)
+# DIGIFLAZZ_USERNAME=
+# DIGIFLAZZ_API_KEY=
+# DIGIFLAZZ_WEBHOOK_SECRET=
+# DIGIFLAZZ_BASE_URL=https://api.digiflazz.com/v1
+# DIGIFLAZZ_RELAY_SECRET=

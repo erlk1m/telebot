@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --accent: #C6F432;
+  --accent-ink: #0A0B0F;
+  --accent-soft: rgba(198, 244, 50, 0.14);
+  --accent-border: rgba(198, 244, 50, 0.35);
+  --bg: #0A0B0F;
+  --card: #13161D;
+  --header: #0E1016;
+  --line: rgba(255, 255, 255, 0.08);
+  --ink: #F4F6FA;
+  --muted: #8E95A5;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.anim-sheet {
+  animation: sheetUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
