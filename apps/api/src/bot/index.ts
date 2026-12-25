@@ -23,8 +23,8 @@ export function createBot(env: Env): Bot {
 
     const kb = new InlineKeyboard().webApp(`Buka ${appName}`, miniAppUrl);
     await ctx.reply(
-      `Halo *${escapeMd(user?.first_name || 'Kak')}*! Selamat datang di *${escapeMd(appName)}*.\n\n` +
-        `Pilih *Akun Premium* atau *PPOB* (Pulsa, Data, Token PLN, E-Wallet) langsung dari Mini App di bawah.`,
+      `Halo *${escapeMd(user?.first_name || 'Kak')}*\\! Selamat datang di *${escapeMd(appName)}*\\.\n\n` +
+        `Pilih *Akun Premium* atau *PPOB* \\(Pulsa, Data, Token PLN, E\\-Wallet\\) langsung dari Mini App di bawah\\.`,
       {
         parse_mode: 'MarkdownV2',
         reply_markup: kb,
