@@ -53,6 +53,14 @@ jobs:
           workingDirectory: apps/api
           command: deploy
 
+      - name: Ensure Cloudflare Pages project exists
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'nusavault-store' }} --production-branch=master
+        continue-on-error: true
+
       - name: Deploy Mini App to Cloudflare Pages (apps/web)
         uses: cloudflare/wrangler-action@v3
         with:
