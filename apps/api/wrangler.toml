@@ -1,12 +1,12 @@
-name = "nusavault-api"
+name = "telebot"
 main = "src/index.ts"
 compatibility_date = "2025-02-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APP_NAME = "NusaVault"
-MINI_APP_URL = "https://telebot.erlkim.workers.dev"
-ALLOWED_ORIGINS = "https://telebot.erlkim.workers.dev,http://localhost:5173"
+MINI_APP_URL = "https://nusavault-store.pages.dev"
+ALLOWED_ORIGINS = "https://nusavault-store.pages.dev,http://localhost:5173"
 ALLOW_DEV_AUTH = "false"
 ADMIN_TELEGRAM_IDS = ""
 PPOB_PROVIDER = "mock"

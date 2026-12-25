@@ -40,7 +40,7 @@ npm install
 ### A. Buat D1 Database
 ```bash
 cd apps/api
-npx wrangler d1 create nusavault-db
+npx wrangler d1 create telebot
 ```
 Tempel `database_id` ke `apps/api/wrangler.toml`, lalu jalankan migrasi remote:
 ```bash
@@ -53,7 +53,7 @@ cd apps/api
 npx wrangler secret put BOT_TOKEN
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 ```
-Sesuaikan `MINI_APP_URL` dan `ALLOWED_ORIGINS` di `apps/api/wrangler.toml` (set `ALLOW_DEV_AUTH = "false"` di production).
+Sesuaikan `MINI_APP_URL`, `ALLOWED_ORIGINS`, dan `ADMIN_TELEGRAM_IDS` di `apps/api/wrangler.toml` (pastikan `ALLOW_DEV_AUTH = "false"` di production).
 
 ### C. Deploy API Worker & Pages Mini App
 ```bash
@@ -61,7 +61,7 @@ Sesuaikan `MINI_APP_URL` dan `ALLOWED_ORIGINS` di `apps/api/wrangler.toml` (set 
 npm run deploy:api
 
 # Set URL API Worker untuk build Mini App
-VITE_API_URL="https://nusavault-api.<subdomain>.workers.dev" npm run deploy:web
+VITE_API_URL="https://telebot.erlkim.workers.dev" npm run deploy:web
 ```
 
 ### D. Daftarkan Webhook Telegram & BotFather
@@ -69,11 +69,11 @@ VITE_API_URL="https://nusavault-api.<subdomain>.workers.dev" npm run deploy:web
 curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
   -H "Content-Type: application/json" \
   -d '{
-    "url": "https://nusavault-api.<subdomain>.workers.dev/api/webhooks/telegram",
+    "url": "https://telebot.erlkim.workers.dev/api/webhooks/telegram",
     "secret_token": "<TELEGRAM_WEBHOOK_SECRET>"
   }'
 ```
-Di `@BotFather` → `/mybots` → pilih bot → **Bot Settings** → **Menu Button** → masukkan URL Cloudflare Pages kamu.
+Di `@BotFather` → `/mybots` → pilih bot → **Bot Settings** → **Menu Button** → masukkan URL Cloudflare Pages kamu (`https://nusavault-store.pages.dev`).
 
 ## 4. Auto-Deploy via GitHub Actions
 
@@ -86,15 +86,15 @@ Atur di **GitHub Repo → Settings → Secrets and variables → Actions**:
 - `CLOUDFLARE_ACCOUNT_ID` — Account ID Cloudflare kamu.
 
 **Variables:**
-- `VITE_API_URL` — URL Worker API kamu (mis. `https://nusavault-api.<subdomain>.workers.dev`).
+- `VITE_API_URL` — `https://telebot.erlkim.workers.dev` (tanpa `/` di akhir).
 - `CLOUDFLARE_PAGES_PROJECT` *(opsional)* — nama project Pages (default: `nusavault-store`).
 
-Pastikan `database_id` di `apps/api/wrangler.toml` sudah diganti dengan ID D1 asli sebelum workflow dijalankan.
+Pastikan `database_id` di `apps/api/wrangler.toml` sudah sesuai dengan ID D1 `telebot` sebelum workflow dijalankan.
 
 ## 5. Integrasi PPOB (Digiflazz) & Payment Gateway
 
 - **Akun Premium** berjalan **100% di Cloudflare** (stok ada di D1).
 - **PPOB** menggunakan adapter di `apps/api/src/providers/ppob.ts`. Secara default berjalan dengan `PPOB_PROVIDER=mock`.
-  - Untuk callback Digiflazz (inbound), arahkan ke `https://nusavault-api.<subdomain>.workers.dev/api/webhooks/digiflazz`.
+  - Untuk callback Digiflazz (inbound), arahkan ke `https://telebot.erlkim.workers.dev/api/webhooks/digiflazz`.
   - Untuk request transaksi keluar (outbound), isi `DIGIFLAZZ_USERNAME`, `DIGIFLAZZ_API_KEY`, dan jika perlu static IP whitelist, arahkan `DIGIFLAZZ_BASE_URL` ke relay statis kamu dengan `DIGIFLAZZ_RELAY_SECRET`.
 - **QRIS Gateway** dapat disambungkan pada adapter `apps/api/src/providers/payment.ts`.
