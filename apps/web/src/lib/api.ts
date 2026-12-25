@@ -1,7 +1,39 @@
 import { getTelegramWebApp } from './telegram';
-import type { AccountProduct, OrderItem, PpobProduct, QrisInvoice, UserProfile } from '../types';
+import type {
+  AccountProduct,
+  AdminAccountProduct,
+  AdminOrderRow,
+  AdminPpobProduct,
+  AdminStats,
+  AdminStockRow,
+  AdminUserRow,
+  LowStockItem,
+  OrderItem,
+  OrderSecret,
+  PpobProduct,
+  QrisInvoice,
+  UserProfile,
+} from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const ADMIN_SECRET_KEY = 'nv_admin_secret';
+
+export function getStoredAdminSecret(): string {
+  try {
+    return window.sessionStorage.getItem(ADMIN_SECRET_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAdminSecret(secret: string) {
+  try {
+    if (secret) window.sessionStorage.setItem(ADMIN_SECRET_KEY, secret);
+    else window.sessionStorage.removeItem(ADMIN_SECRET_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const tg = getTelegramWebApp();
@@ -13,9 +45,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (tg?.initData) {
     headers['X-Telegram-Init-Data'] = tg.initData;
   } else {
-    // Only honored by the API when ALLOW_DEV_AUTH=true in local dev
     headers['X-Dev-User-Id'] = '100001';
     headers['X-Dev-User-Name'] = 'Erl (Dev)';
+  }
+
+  const adminSecret = getStoredAdminSecret();
+  if (adminSecret) {
+    headers['X-Admin-Secret'] = adminSecret;
   }
 
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
@@ -28,7 +64,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   getCatalog: () => request<{ accounts: AccountProduct[]; ppob: PpobProduct[] }>('/api/catalog'),
-  getMe: () => request<{ user: UserProfile }>('/api/me'),
+  getMe: () => request<{ user: UserProfile; isAdmin?: boolean }>('/api/me'),
   getOrders: () => request<{ orders: OrderItem[] }>('/api/orders'),
   createAccountOrder: (payload: { variantId: string; paymentMethod: 'saldo' | 'qris'; note?: string }) =>
     request<{ order: OrderItem; qris?: QrisInvoice }>('/api/orders/account', {
@@ -52,5 +88,62 @@ export const api = {
   mockPayTopup: (topupId: string) =>
     request<{ ok: boolean; balance: number }>(`/api/topups/${encodeURIComponent(topupId)}/mock-pay`, {
       method: 'POST',
+    }),
+};
+
+export const adminApi = {
+  getStats: () =>
+    request<{
+      stats: AdminStats;
+      lowStock: LowStockItem[];
+      recentOrders: {
+        id: string;
+        title: string;
+        target: string;
+        price: number;
+        status: string;
+        createdAt: string;
+        userName: string;
+        username: string | null;
+      }[];
+    }>('/api/admin/stats'),
+  getAccounts: () => request<{ accounts: AdminAccountProduct[] }>('/api/admin/accounts'),
+  updateVariantPrice: (variantId: string, price: number) =>
+    request<{ ok: boolean }>(`/api/admin/accounts/variants/${encodeURIComponent(variantId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ price }),
+    }),
+  getStock: (variantId: string) =>
+    request<{ stock: AdminStockRow[] }>(`/api/admin/stock?variantId=${encodeURIComponent(variantId)}`),
+  addBulkStock: (variantId: string, bulkText: string) =>
+    request<{ ok: boolean; added: number }>('/api/admin/stock', {
+      method: 'POST',
+      body: JSON.stringify({ variantId, bulkText }),
+    }),
+  deleteStock: (id: number) =>
+    request<{ ok: boolean }>(`/api/admin/stock/${id}`, { method: 'DELETE' }),
+  getPpob: () => request<{ ppob: AdminPpobProduct[] }>('/api/admin/ppob'),
+  updatePpob: (id: string, payload: { price?: number; active?: boolean; hot?: boolean; skuCode?: string }) =>
+    request<{ ok: boolean }>(`/api/admin/ppob/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  getOrders: (status?: string) =>
+    request<{ orders: AdminOrderRow[] }>(
+      status && status !== 'semua' ? `/api/admin/orders?status=${encodeURIComponent(status)}` : '/api/admin/orders'
+    ),
+  updateOrder: (
+    id: string,
+    payload: { status?: OrderItem['status']; secret?: OrderSecret | null; notify?: boolean }
+  ) =>
+    request<{ ok: boolean }>(`/api/admin/orders/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  getUsers: () => request<{ users: AdminUserRow[] }>('/api/admin/users'),
+  adjustBalance: (userId: number, delta: number) =>
+    request<{ ok: boolean; balance: number }>(`/api/admin/users/${userId}/balance`, {
+      method: 'POST',
+      body: JSON.stringify({ delta }),
     }),
 };

@@ -8,6 +8,7 @@ APP_NAME = "NusaVault"
 MINI_APP_URL = "https://your-project.pages.dev"
 ALLOWED_ORIGINS = "https://your-project.pages.dev,http://localhost:5173"
 ALLOW_DEV_AUTH = "false"
+ADMIN_TELEGRAM_IDS = ""
 PPOB_PROVIDER = "mock"
 PAYMENT_PROVIDER = "mock"
 

@@ -3,6 +3,8 @@ TELEGRAM_WEBHOOK_SECRET=replace-with-random-secret
 MINI_APP_URL=http://localhost:5173
 ALLOWED_ORIGINS=http://localhost:5173
 ALLOW_DEV_AUTH=true
+ADMIN_TELEGRAM_IDS=100001
+ADMIN_SECRET=dev-admin-secret
 PPOB_PROVIDER=mock
 PAYMENT_PROVIDER=mock
 

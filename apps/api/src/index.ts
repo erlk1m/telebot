@@ -8,6 +8,7 @@ import { verifyTelegramInitData } from './lib/telegram-auth';
 import { createBot, sendOrderReceipt } from './bot';
 import { getPpobProvider } from './providers/ppob';
 import { getPaymentProvider } from './providers/payment';
+import { adminRoutes, isAdminTelegramId } from './routes/admin';
 
 type Variables = {
   tgUser: TelegramUser;
@@ -26,8 +27,8 @@ app.use('/api/*', async (c, next) => {
       if (!origin) return allowed[0] || '*';
       return allowed.includes(origin) ? origin : allowed[0] || '';
     },
-    allowHeaders: ['Content-Type', 'X-Telegram-Init-Data', 'X-Dev-User-Id', 'X-Dev-User-Name'],
-    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'X-Telegram-Init-Data', 'X-Dev-User-Id', 'X-Dev-User-Name', 'X-Admin-Secret'],
+    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   })(c, next);
 });
 
@@ -215,8 +216,11 @@ app.get('/api/me', requireUser, async (c) => {
 
   return c.json({
     user: row ?? { id: tgUser.id, username: tgUser.username || null, first_name: tgUser.first_name, balance: 0 },
+    isAdmin: isAdminTelegramId(c.env, tgUser.id),
   });
 });
+
+app.route('/api/admin', adminRoutes);
 
 app.get('/api/orders', requireUser, async (c) => {
   const tgUser = c.get('tgUser');

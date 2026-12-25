@@ -8,6 +8,8 @@ export interface Env {
   ALLOW_DEV_AUTH?: string;
   PPOB_PROVIDER?: string;
   PAYMENT_PROVIDER?: string;
+  ADMIN_TELEGRAM_IDS?: string;
+  ADMIN_SECRET?: string;
   DIGIFLAZZ_USERNAME?: string;
   DIGIFLAZZ_API_KEY?: string;
   DIGIFLAZZ_WEBHOOK_SECRET?: string;

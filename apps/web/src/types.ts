@@ -66,3 +66,73 @@ export interface QrisInvoice {
   qrPayload: string;
   expiresAt: string;
 }
+
+export interface AdminStats {
+  totalRevenue: number;
+  successOrders: number;
+  pendingOrders: number;
+  failedOrders: number;
+  totalUsers: number;
+  availableStock: number;
+}
+
+export interface LowStockItem {
+  variantId: string;
+  productName: string;
+  tier: string;
+  durationMonths: number;
+  available: number;
+}
+
+export interface AdminAccountVariant {
+  id: string;
+  tier: 'Sharing' | 'Private';
+  durationMonths: number;
+  price: number;
+  available: number;
+  sold: number;
+}
+
+export interface AdminAccountProduct {
+  id: string;
+  name: string;
+  tagline: string;
+  badge: string;
+  color: string;
+  warranty: string;
+  delivery: string;
+  featured: boolean;
+  active: boolean;
+  variants: AdminAccountVariant[];
+}
+
+export interface AdminStockRow {
+  id: number;
+  variantId: string;
+  email: string;
+  pass: string;
+  note: string;
+  isSold: boolean;
+  soldOrderId: string | null;
+  createdAt: string;
+}
+
+export interface AdminPpobProduct extends PpobProduct {
+  active: boolean;
+}
+
+export interface AdminOrderRow extends OrderItem {
+  userId: number;
+  userName: string;
+  username: string | null;
+}
+
+export interface AdminUserRow {
+  id: number;
+  username: string | null;
+  firstName: string;
+  balance: number;
+  orderCount: number;
+  createdAt: string;
+}
+

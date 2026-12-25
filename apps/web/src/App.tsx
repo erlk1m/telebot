@@ -5,12 +5,14 @@ import {
   Copy,
   RefreshCw,
   Search,
+  Shield,
   ShieldCheck,
   Sparkles,
   Wallet,
   X,
   Zap,
 } from 'lucide-react';
+import AdminPanel from './components/AdminPanel';
 import { api } from './lib/api';
 import { detectOperator, formatRp, formatShortTime } from './lib/format';
 import { haptic } from './lib/telegram';
@@ -42,6 +44,12 @@ type SheetState =
   | { kind: 'order'; order: OrderItem };
 
 export default function App() {
+  const [view, setView] = useState<'store' | 'admin'>(() => {
+    const path = window.location.pathname;
+    const params = new URLSearchParams(window.location.search);
+    return path === '/admin' || params.get('view') === 'admin' ? 'admin' : 'store';
+  });
+  const [isAdmin, setIsAdmin] = useState(false);
   const [tab, setTab] = useState<Tab>('akun');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -87,6 +95,7 @@ export default function App() {
       setAccounts(catRes.accounts);
       setPpob(catRes.ppob);
       setUser(meRes.user);
+      setIsAdmin(Boolean(meRes.isAdmin));
       setOrders(ordRes.orders);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat data.');
@@ -255,6 +264,20 @@ export default function App() {
     }
   };
 
+  if (view === 'admin') {
+    return (
+      <AdminPanel
+        onBack={() => {
+          setView('store');
+          if (window.location.pathname === '/admin') {
+            window.history.replaceState({}, '', '/');
+          }
+          loadAll();
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex justify-center">
       <div className="w-full max-w-[430px] min-h-screen flex flex-col relative">
@@ -272,16 +295,29 @@ export default function App() {
               <span className="text-[11px] text-[var(--muted)]">Akun Premium &amp; PPOB</span>
             </div>
           </div>
-          <button
-            onClick={() => {
-              haptic('tap');
-              loadAll();
-            }}
-            className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] active:scale-95 transition"
-            aria-label="Muat ulang"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {isAdmin && (
+              <button
+                onClick={() => {
+                  haptic('tap');
+                  setView('admin');
+                }}
+                className="h-8 px-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center gap-1 text-xs font-semibold active:scale-95 transition"
+              >
+                <Shield className="w-3.5 h-3.5" /> Admin
+              </button>
+            )}
+            <button
+              onClick={() => {
+                haptic('tap');
+                loadAll();
+              }}
+              className="w-8 h-8 rounded-xl border border-[var(--line)] bg-[var(--card)] flex items-center justify-center text-[var(--muted)] active:scale-95 transition"
+              aria-label="Muat ulang"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
         </header>
 
         {/* Main Content */}
