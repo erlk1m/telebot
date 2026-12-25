@@ -5,8 +5,8 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APP_NAME = "NusaVault"
-MINI_APP_URL = "https://your-project.pages.dev"
-ALLOWED_ORIGINS = "https://your-project.pages.dev,http://localhost:5173"
+MINI_APP_URL = "https://telebot.erlkim.workers.dev/"
+ALLOWED_ORIGINS = "https://telebot.erlkim.workers.dev/,http://localhost:5173"
 ALLOW_DEV_AUTH = "false"
 ADMIN_TELEGRAM_IDS = ""
 PPOB_PROVIDER = "mock"
@@ -16,6 +16,6 @@ PAYMENT_PROVIDER = "mock"
 # npx wrangler d1 create nusavault-db
 [[d1_databases]]
 binding = "DB"
-database_name = "nusavault-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "telebot"
+database_id = "d72f567a-5e8d-4b80-91f2-d1739d04beb5"
 migrations_dir = "migrations"
