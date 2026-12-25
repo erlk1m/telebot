@@ -109,10 +109,59 @@ export const adminApi = {
       }[];
     }>('/api/admin/stats'),
   getAccounts: () => request<{ accounts: AdminAccountProduct[] }>('/api/admin/accounts'),
+  createAccount: (payload: {
+    name: string;
+    tagline?: string;
+    badge?: string;
+    color?: string;
+    warranty?: string;
+    delivery?: string;
+    note?: string;
+    imageUrl?: string;
+    featured?: boolean;
+    sortOrder?: number;
+    active?: boolean;
+  }) =>
+    request<{ ok: boolean; id: string }>('/api/admin/accounts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateAccount: (
+    id: string,
+    payload: {
+      name?: string;
+      tagline?: string;
+      badge?: string;
+      color?: string;
+      warranty?: string;
+      delivery?: string;
+      note?: string;
+      imageUrl?: string | null;
+      featured?: boolean;
+      sortOrder?: number;
+      active?: boolean;
+    }
+  ) =>
+    request<{ ok: boolean }>(`/api/admin/accounts/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  createVariant: (
+    productId: string,
+    payload: { tier: 'Sharing' | 'Private'; durationMonths: number; price: number }
+  ) =>
+    request<{ ok: boolean; id: string }>(`/api/admin/accounts/${encodeURIComponent(productId)}/variants`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   updateVariantPrice: (variantId: string, price: number) =>
     request<{ ok: boolean }>(`/api/admin/accounts/variants/${encodeURIComponent(variantId)}`, {
       method: 'PATCH',
       body: JSON.stringify({ price }),
+    }),
+  deleteVariant: (variantId: string) =>
+    request<{ ok: boolean }>(`/api/admin/accounts/variants/${encodeURIComponent(variantId)}`, {
+      method: 'DELETE',
     }),
   getStock: (variantId: string) =>
     request<{ stock: AdminStockRow[] }>(`/api/admin/stock?variantId=${encodeURIComponent(variantId)}`),

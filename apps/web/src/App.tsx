@@ -46,6 +46,40 @@ type SheetState =
   | { kind: 'qris'; title: string; amount: number; invoice: QrisInvoice; orderId?: string; topupId?: string }
   | { kind: 'order'; order: OrderItem };
 
+function ProductThumb({
+  product,
+  sizeClass,
+}: {
+  product: Pick<AccountProduct, 'name' | 'badge' | 'color' | 'imageUrl'>;
+  sizeClass: string;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [product.imageUrl]);
+
+  if (product.imageUrl && !imgError) {
+    return (
+      <img
+        src={product.imageUrl}
+        alt={product.name}
+        onError={() => setImgError(true)}
+        className={`${sizeClass} object-cover shrink-0 border border-[var(--line)] bg-[var(--bg)]`}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`${sizeClass} flex items-center justify-center font-bold text-white shrink-0`}
+      style={{ backgroundColor: product.color }}
+    >
+      {product.badge}
+    </div>
+  );
+}
+
 export default function App() {
   const [view, setView] = useState<'store' | 'admin'>(() => {
     const path = window.location.pathname;
@@ -459,12 +493,10 @@ export default function App() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <div
-                            className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm text-white"
-                            style={{ backgroundColor: filteredAccounts[0].color }}
-                          >
-                            {filteredAccounts[0].badge}
-                          </div>
+                          <ProductThumb
+                            product={filteredAccounts[0]}
+                            sizeClass="w-10 h-10 rounded-xl text-sm"
+                          />
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span className="text-sm font-bold">{filteredAccounts[0].name}</span>
@@ -483,8 +515,12 @@ export default function App() {
                         <div>
                           <div className="text-[11px] text-[var(--muted)]">Mulai dari</div>
                           <div className="text-base font-bold tabular-nums">
-                            {formatRp(Math.min(...filteredAccounts[0].variants.map((v) => v.price)))}
-                            <span className="text-xs font-normal text-[var(--muted)]"> /bln</span>
+                            {filteredAccounts[0].variants.length
+                              ? formatRp(Math.min(...filteredAccounts[0].variants.map((v) => v.price)))
+                              : 'Belum ada harga'}
+                            {filteredAccounts[0].variants.length > 0 && (
+                              <span className="text-xs font-normal text-[var(--muted)]"> /bln</span>
+                            )}
                           </div>
                         </div>
                         <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]">
@@ -510,12 +546,7 @@ export default function App() {
                           className="text-left rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex flex-col justify-between gap-3 active:scale-[0.98] transition"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div
-                              className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white"
-                              style={{ backgroundColor: item.color }}
-                            >
-                              {item.badge}
-                            </div>
+                            <ProductThumb product={item} sizeClass="w-9 h-9 rounded-xl text-xs" />
                             <span
                               className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full tabular-nums ${
                                 item.stock === 0
@@ -719,12 +750,7 @@ export default function App() {
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div
-                          className="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white"
-                          style={{ backgroundColor: sheet.product.color }}
-                        >
-                          {sheet.product.badge}
-                        </div>
+                        <ProductThumb product={sheet.product} sizeClass="w-11 h-11 rounded-2xl text-sm" />
                         <div>
                           <h3 className="text-base font-bold">{sheet.product.name}</h3>
                           <p className="text-xs text-[var(--muted)]">{sheet.product.tagline}</p>

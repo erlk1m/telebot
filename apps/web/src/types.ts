@@ -15,6 +15,7 @@ export interface AccountProduct {
   warranty: string;
   delivery: string;
   note: string;
+  imageUrl?: string;
   featured: boolean;
   stock: number;
   variants: AccountVariant[];
@@ -101,6 +102,9 @@ export interface AdminAccountProduct {
   color: string;
   warranty: string;
   delivery: string;
+  note?: string;
+  imageUrl?: string;
+  sortOrder?: number;
   featured: boolean;
   active: boolean;
   variants: AdminAccountVariant[];

@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   KeyRound,
   PackagePlus,
+  Pencil,
+  Plus,
   RefreshCw,
   Send,
   ShieldCheck,
@@ -73,6 +75,54 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
     announcement: '',
   });
   const [savingSettings, setSavingSettings] = useState(false);
+
+  const [productModal, setProductModal] = useState<{
+    open: boolean;
+    editingId: string | null;
+    name: string;
+    tagline: string;
+    badge: string;
+    color: string;
+    warranty: string;
+    delivery: string;
+    note: string;
+    imageUrl: string;
+    sortOrder: string;
+    featured: boolean;
+    active: boolean;
+  }>({
+    open: false,
+    editingId: null,
+    name: '',
+    tagline: '',
+    badge: '',
+    color: '#10A37F',
+    warranty: 'Full Garansi',
+    delivery: 'Instant',
+    note: '',
+    imageUrl: '',
+    sortOrder: '10',
+    featured: false,
+    active: true,
+  });
+  const [savingProduct, setSavingProduct] = useState(false);
+
+  const [variantModal, setVariantModal] = useState<{
+    open: boolean;
+    productId: string;
+    productName: string;
+    tier: 'Sharing' | 'Private';
+    durationMonths: number;
+    price: string;
+  }>({
+    open: false,
+    productId: '',
+    productName: '',
+    tier: 'Sharing',
+    durationMonths: 1,
+    price: '25000',
+  });
+  const [savingVariant, setSavingVariant] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -287,6 +337,131 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
     }
   };
 
+  const openCreateProduct = () => {
+    setProductModal({
+      open: true,
+      editingId: null,
+      name: '',
+      tagline: '',
+      badge: '',
+      color: '#10A37F',
+      warranty: 'Full Garansi',
+      delivery: 'Instant',
+      note: '',
+      imageUrl: '',
+      sortOrder: String(accounts.length + 1),
+      featured: false,
+      active: true,
+    });
+  };
+
+  const openEditProduct = (p: AdminAccountProduct) => {
+    setProductModal({
+      open: true,
+      editingId: p.id,
+      name: p.name,
+      tagline: p.tagline,
+      badge: p.badge,
+      color: p.color,
+      warranty: p.warranty,
+      delivery: p.delivery,
+      note: p.note || '',
+      imageUrl: p.imageUrl || '',
+      sortOrder: String(p.sortOrder ?? 0),
+      featured: p.featured,
+      active: p.active,
+    });
+  };
+
+  const handleSaveProduct = async () => {
+    if (!productModal.name.trim()) {
+      showToast('Nama produk wajib diisi');
+      return;
+    }
+    setSavingProduct(true);
+    try {
+      const payload = {
+        name: productModal.name.trim(),
+        tagline: productModal.tagline.trim(),
+        badge: productModal.badge.trim(),
+        color: productModal.color.trim(),
+        warranty: productModal.warranty.trim(),
+        delivery: productModal.delivery.trim(),
+        note: productModal.note.trim(),
+        imageUrl: productModal.imageUrl.trim(),
+        sortOrder: Number(productModal.sortOrder) || 0,
+        featured: productModal.featured,
+        active: productModal.active,
+      };
+      if (productModal.editingId) {
+        await adminApi.updateAccount(productModal.editingId, payload);
+        showToast('Produk diperbarui');
+      } else {
+        await adminApi.createAccount(payload);
+        showToast('Produk baru ditambahkan');
+      }
+      haptic('success');
+      setProductModal((prev) => ({ ...prev, open: false }));
+      await loadAccounts();
+    } catch (err) {
+      haptic('error');
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan produk');
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const openAddVariant = (p: AdminAccountProduct) => {
+    setVariantModal({
+      open: true,
+      productId: p.id,
+      productName: p.name,
+      tier: 'Sharing',
+      durationMonths: 1,
+      price: '25000',
+    });
+  };
+
+  const handleSaveVariant = async () => {
+    const price = Number(variantModal.price);
+    if (!Number.isFinite(price) || price < 1000) {
+      showToast('Harga minimal Rp 1.000');
+      return;
+    }
+    setSavingVariant(true);
+    try {
+      const res = await adminApi.createVariant(variantModal.productId, {
+        tier: variantModal.tier,
+        durationMonths: variantModal.durationMonths,
+        price,
+      });
+      haptic('success');
+      showToast('Varian ditambahkan');
+      setVariantModal((prev) => ({ ...prev, open: false }));
+      setSelectedVariantId(res.id);
+      setVariantPriceInput(String(price));
+      await loadAccounts();
+    } catch (err) {
+      haptic('error');
+      showToast(err instanceof Error ? err.message : 'Gagal menambah varian');
+    } finally {
+      setSavingVariant(false);
+    }
+  };
+
+  const handleDeleteVariant = async (variantId: string) => {
+    try {
+      await adminApi.deleteVariant(variantId);
+      haptic('success');
+      showToast('Varian dihapus');
+      if (selectedVariantId === variantId) setSelectedVariantId('');
+      await loadAccounts();
+    } catch (err) {
+      haptic('error');
+      showToast(err instanceof Error ? err.message : 'Gagal menghapus varian');
+    }
+  };
+
   const allVariants = accounts.flatMap((a) =>
     a.variants.map((v) => ({
       ...v,
@@ -330,7 +505,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
             {(
               [
                 { id: 'overview', label: 'Ringkasan' },
-                { id: 'stock', label: 'Stok Akun' },
+                { id: 'stock', label: 'Produk' },
                 { id: 'ppob', label: 'PPOB' },
                 { id: 'orders', label: 'Order' },
                 { id: 'users', label: 'User' },
@@ -486,8 +661,82 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           {/* TAB: STOCK AKUN */}
           {!needsSecret && tab === 'stock' && (
             <div className="space-y-4">
+              {/* Daftar Produk */}
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-3">
-                <div className="text-xs font-bold">Pilih Varian Produk</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold">Daftar Produk ({accounts.length})</div>
+                    <div className="text-[11px] text-[var(--muted)]">
+                      Tambah produk baru, ubah nama/gambar, atau kelola varian.
+                    </div>
+                  </div>
+                  <button
+                    onClick={openCreateProduct}
+                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] active:scale-95 transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Produk
+                  </button>
+                </div>
+
+                <div className="divide-y divide-[var(--line)]">
+                  {accounts.map((p) => (
+                    <div key={p.id} className="py-2.5 flex items-start justify-between gap-2.5 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {p.imageUrl ? (
+                          <img
+                            src={p.imageUrl}
+                            alt={p.name}
+                            className="w-9 h-9 rounded-xl object-cover border border-[var(--line)] shrink-0 bg-[var(--bg)]"
+                          />
+                        ) : (
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white shrink-0"
+                            style={{ backgroundColor: p.color }}
+                          >
+                            {p.badge}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold truncate">{p.name}</span>
+                            {!p.active && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-400">
+                                Off
+                              </span>
+                            )}
+                            {p.featured && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+                                Terlaris
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[var(--muted)] truncate">
+                            {p.variants.length} varian · {p.tagline}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => openAddVariant(p)}
+                          className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white/5 hover:bg-white/10"
+                        >
+                          + Varian
+                        </button>
+                        <button
+                          onClick={() => openEditProduct(p)}
+                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--muted)] hover:text-[var(--ink)]"
+                          aria-label={`Edit ${p.name}`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-3">
+                <div className="text-xs font-bold">Pilih Varian untuk Harga &amp; Stok</div>
                 <select
                   value={selectedVariantId}
                   onChange={(e) => handleSelectVariant(e.target.value)}
@@ -514,6 +763,16 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   >
                     Simpan Harga
                   </button>
+                  {selectedVariantId && (
+                    <button
+                      onClick={() => handleDeleteVariant(selectedVariantId)}
+                      className="p-2 rounded-xl bg-red-500/15 text-red-400 hover:bg-red-500/25"
+                      title="Hapus varian (jika belum ada stok terjual)"
+                      aria-label="Hapus varian"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -907,6 +1166,290 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                   className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)]"
                 >
                   Simpan
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Product Create/Edit Sheet */}
+        {productModal.open && (
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setProductModal((prev) => ({ ...prev, open: false }));
+            }}
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-xs"
+          >
+            <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 space-y-3 anim-sheet">
+              <div className="w-10 h-1 rounded-full bg-white/15 mx-auto" />
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold">
+                  {productModal.editingId ? 'Edit Produk' : 'Tambah Produk Baru'}
+                </h3>
+                {productModal.imageUrl ? (
+                  <img
+                    src={productModal.imageUrl}
+                    alt="Preview"
+                    className="w-10 h-10 rounded-xl object-cover border border-[var(--line)] bg-[var(--bg)]"
+                  />
+                ) : (
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs text-white"
+                    style={{ backgroundColor: productModal.color || '#10A37F' }}
+                  >
+                    {(productModal.badge || productModal.name.slice(0, 2) || 'P').toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2.5 text-xs">
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Nama Produk</label>
+                  <input
+                    type="text"
+                    value={productModal.name}
+                    onChange={(e) => setProductModal((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Contoh: Akun Muse"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Tagline Singkat</label>
+                  <input
+                    type="text"
+                    value={productModal.tagline}
+                    onChange={(e) => setProductModal((prev) => ({ ...prev, tagline: e.target.value }))}
+                    placeholder="Contoh: Pro Plan · 1 Bulan"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">
+                    URL Gambar <span className="opacity-70">(opsional, fallback ke badge warna)</span>
+                  </label>
+                  <input
+                    type="url"
+                    value={productModal.imageUrl}
+                    onChange={(e) => setProductModal((prev) => ({ ...prev, imageUrl: e.target.value }))}
+                    placeholder="https://example.com/logo.png"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[var(--muted)] block mb-1">Badge (1–3 huruf)</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={productModal.badge}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, badge: e.target.value }))}
+                      placeholder="MU"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm uppercase outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[var(--muted)] block mb-1">Urutan Tampil</label>
+                    <input
+                      type="number"
+                      value={productModal.sortOrder}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, sortOrder: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm tabular-nums outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Warna Badge</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={productModal.color}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, color: e.target.value }))}
+                      className="w-10 h-9 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 cursor-pointer"
+                    />
+                    <div className="flex gap-1.5 flex-wrap">
+                      {['#10A37F', '#E50914', '#1DB954', '#00C4CC', '#6366F1', '#F59E0B', '#EC4899'].map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          onClick={() => setProductModal((prev) => ({ ...prev, color: hex }))}
+                          className={`w-6 h-6 rounded-full border ${
+                            productModal.color.toLowerCase() === hex.toLowerCase()
+                              ? 'border-white scale-110'
+                              : 'border-white/20'
+                          }`}
+                          style={{ backgroundColor: hex }}
+                          aria-label={hex}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[var(--muted)] block mb-1">Garansi</label>
+                    <input
+                      type="text"
+                      value={productModal.warranty}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, warranty: e.target.value }))}
+                      placeholder="Full Garansi"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[var(--muted)] block mb-1">Pengiriman</label>
+                    <input
+                      type="text"
+                      value={productModal.delivery}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, delivery: e.target.value }))}
+                      placeholder="Instant"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Catatan Produk (opsional)</label>
+                  <input
+                    type="text"
+                    value={productModal.note}
+                    onChange={(e) => setProductModal((prev) => ({ ...prev, note: e.target.value }))}
+                    placeholder="Contoh: Login via email & password"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-4 pt-1">
+                  <label className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={productModal.active}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, active: e.target.checked }))}
+                      className="accent-[var(--accent)]"
+                    />
+                    Aktif di toko
+                  </label>
+                  <label className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={productModal.featured}
+                      onChange={(e) => setProductModal((prev) => ({ ...prev, featured: e.target.checked }))}
+                      className="accent-[var(--accent)]"
+                    />
+                    Sorot Terlaris
+                  </label>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  onClick={() => setProductModal((prev) => ({ ...prev, open: false }))}
+                  className="py-2.5 rounded-xl text-xs font-bold bg-white/10"
+                >
+                  Batal
+                </button>
+                <button
+                  disabled={savingProduct}
+                  onClick={handleSaveProduct}
+                  className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50"
+                >
+                  {savingProduct ? 'Menyimpan...' : 'Simpan Produk'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Variant Sheet */}
+        {variantModal.open && (
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setVariantModal((prev) => ({ ...prev, open: false }));
+            }}
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-xs"
+          >
+            <div className="w-full max-w-lg rounded-t-[26px] border-t border-[var(--line)] bg-[var(--card)] p-4 pb-7 space-y-3 anim-sheet">
+              <div className="w-10 h-1 rounded-full bg-white/15 mx-auto" />
+              <div>
+                <div className="text-[11px] text-[var(--muted)]">Tambah Varian</div>
+                <h3 className="text-base font-bold">{variantModal.productName}</h3>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Tipe</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['Sharing', 'Private'] as const).map((tier) => (
+                      <button
+                        key={tier}
+                        type="button"
+                        onClick={() => setVariantModal((prev) => ({ ...prev, tier }))}
+                        className={`py-2 rounded-xl font-semibold border transition ${
+                          variantModal.tier === tier
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                            : 'bg-[var(--bg)] border-[var(--line)]'
+                        }`}
+                      >
+                        {tier}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Durasi</label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { m: 1, label: '1 Bln' },
+                      { m: 3, label: '3 Bln' },
+                      { m: 6, label: '6 Bln' },
+                      { m: 12, label: '1 Thn' },
+                    ].map((d) => (
+                      <button
+                        key={d.m}
+                        type="button"
+                        onClick={() => setVariantModal((prev) => ({ ...prev, durationMonths: d.m }))}
+                        className={`py-2 rounded-xl font-semibold border transition ${
+                          variantModal.durationMonths === d.m
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                            : 'bg-[var(--bg)] border-[var(--line)]'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[var(--muted)] block mb-1">Harga Jual (Rp)</label>
+                  <input
+                    type="number"
+                    value={variantModal.price}
+                    onChange={(e) => setVariantModal((prev) => ({ ...prev, price: e.target.value }))}
+                    placeholder="25000"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm tabular-nums outline-none focus:border-[var(--accent-border)]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  onClick={() => setVariantModal((prev) => ({ ...prev, open: false }))}
+                  className="py-2.5 rounded-xl text-xs font-bold bg-white/10"
+                >
+                  Batal
+                </button>
+                <button
+                  disabled={savingVariant}
+                  onClick={handleSaveVariant}
+                  className="py-2.5 rounded-xl text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] disabled:opacity-50"
+                >
+                  {savingVariant ? 'Menyimpan...' : 'Tambah Varian'}
                 </button>
               </div>
             </div>

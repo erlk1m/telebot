@@ -47,7 +47,7 @@ app.get('/api/health', (c) =>
 app.get('/api/catalog', async (c) => {
   const [productsRes, variantsRes, stockRes, ppobRes, store] = await Promise.all([
     c.env.DB.prepare(
-      'SELECT id, name, tagline, badge, color, warranty, delivery, note, featured FROM account_products WHERE active = 1 ORDER BY sort_order ASC'
+      'SELECT id, name, tagline, badge, color, warranty, delivery, note, featured, image_url FROM account_products WHERE active = 1 ORDER BY sort_order ASC'
     ).all<{
       id: string;
       name: string;
@@ -58,6 +58,7 @@ app.get('/api/catalog', async (c) => {
       delivery: string;
       note: string;
       featured: number;
+      image_url: string | null;
     }>(),
     c.env.DB.prepare(
       'SELECT id, product_id, tier, duration_months, price FROM account_variants ORDER BY tier DESC, duration_months ASC'
@@ -97,7 +98,15 @@ app.get('/api/catalog', async (c) => {
       }));
     const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
     return {
-      ...p,
+      id: p.id,
+      name: p.name,
+      tagline: p.tagline,
+      badge: p.badge,
+      color: p.color,
+      warranty: p.warranty,
+      delivery: p.delivery,
+      note: p.note,
+      imageUrl: p.image_url || '',
       featured: Boolean(p.featured),
       stock: totalStock,
       variants,

@@ -123,7 +123,8 @@ adminRoutes.get('/stats', async (c) => {
 adminRoutes.get('/accounts', async (c) => {
   const [productsRes, variantsRes, stockAggRes] = await Promise.all([
     c.env.DB.prepare(
-      `SELECT id, name, tagline, badge, color, warranty, delivery, featured, active FROM account_products ORDER BY sort_order ASC`
+      `SELECT id, name, tagline, badge, color, warranty, delivery, note, image_url, sort_order, featured, active
+       FROM account_products ORDER BY sort_order ASC, name ASC`
     ).all<{
       id: string;
       name: string;
@@ -132,6 +133,9 @@ adminRoutes.get('/accounts', async (c) => {
       color: string;
       warranty: string;
       delivery: string;
+      note: string;
+      image_url: string | null;
+      sort_order: number;
       featured: number;
       active: number;
     }>(),
@@ -153,7 +157,16 @@ adminRoutes.get('/accounts', async (c) => {
 
   return c.json({
     accounts: productsRes.results.map((p) => ({
-      ...p,
+      id: p.id,
+      name: p.name,
+      tagline: p.tagline,
+      badge: p.badge,
+      color: p.color,
+      warranty: p.warranty,
+      delivery: p.delivery,
+      note: p.note || '',
+      imageUrl: p.image_url || '',
+      sortOrder: Number(p.sort_order ?? 0),
       featured: Boolean(p.featured),
       active: Boolean(p.active),
       variants: variantsRes.results
@@ -170,6 +183,200 @@ adminRoutes.get('/accounts', async (c) => {
   });
 });
 
+function slugifyId(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+}
+
+function validateImageUrl(url?: string | null): string | null {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return null;
+  if (!/^https?:\/\//i.test(trimmed)) return '__INVALID__';
+  return trimmed.slice(0, 500);
+}
+
+// Create account product
+adminRoutes.post('/accounts', async (c) => {
+  const body = (await c.req.json()) as {
+    id?: string;
+    name?: string;
+    tagline?: string;
+    badge?: string;
+    color?: string;
+    warranty?: string;
+    delivery?: string;
+    note?: string;
+    imageUrl?: string;
+    featured?: boolean;
+    sortOrder?: number;
+    active?: boolean;
+  };
+
+  const name = (body.name || '').trim().slice(0, 60);
+  if (!name) return c.json({ error: 'Nama produk wajib diisi.' }, 400);
+
+  const imageUrl = validateImageUrl(body.imageUrl);
+  if (imageUrl === '__INVALID__') {
+    return c.json({ error: 'URL gambar harus diawali http:// atau https://.' }, 400);
+  }
+
+  let id = slugifyId(body.id || name);
+  if (!id) id = `prod-${Date.now().toString(36)}`;
+
+  const existing = await c.env.DB.prepare('SELECT id FROM account_products WHERE id = ?').bind(id).first();
+  if (existing) {
+    id = `${id}-${Math.floor(100 + Math.random() * 900)}`;
+  }
+
+  const tagline = (body.tagline || '').trim().slice(0, 80) || 'Akses Premium';
+  const badge = ((body.badge || name.slice(0, 2)).trim().toUpperCase()).slice(0, 3) || 'P';
+  const color = /^#[0-9a-fA-F]{6}$/.test((body.color || '').trim()) ? body.color!.trim() : '#10A37F';
+  const warranty = (body.warranty || '').trim().slice(0, 40) || 'Full Garansi';
+  const delivery = (body.delivery || '').trim().slice(0, 24) || 'Instant';
+  const note = (body.note || '').trim().slice(0, 200);
+  const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.round(Number(body.sortOrder)) : 99;
+  const featured = body.featured ? 1 : 0;
+  const active = body.active === false ? 0 : 1;
+
+  await c.env.DB.prepare(
+    `INSERT INTO account_products (id, name, tagline, badge, color, warranty, delivery, note, image_url, featured, sort_order, active)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(id, name, tagline, badge, color, warranty, delivery, note, imageUrl, featured, sortOrder, active)
+    .run();
+
+  return c.json({ ok: true, id });
+});
+
+// Update account product
+adminRoutes.patch('/accounts/:id', async (c) => {
+  const id = c.req.param('id');
+  const body = (await c.req.json()) as {
+    name?: string;
+    tagline?: string;
+    badge?: string;
+    color?: string;
+    warranty?: string;
+    delivery?: string;
+    note?: string;
+    imageUrl?: string | null;
+    featured?: boolean;
+    sortOrder?: number;
+    active?: boolean;
+  };
+
+  const fields: string[] = [];
+  const vals: unknown[] = [];
+
+  if (body.name !== undefined) {
+    const v = body.name.trim().slice(0, 60);
+    if (!v) return c.json({ error: 'Nama produk tidak boleh kosong.' }, 400);
+    fields.push('name = ?');
+    vals.push(v);
+  }
+  if (body.tagline !== undefined) {
+    fields.push('tagline = ?');
+    vals.push(body.tagline.trim().slice(0, 80));
+  }
+  if (body.badge !== undefined) {
+    const v = body.badge.trim().toUpperCase().slice(0, 3);
+    if (v) {
+      fields.push('badge = ?');
+      vals.push(v);
+    }
+  }
+  if (body.color !== undefined) {
+    if (/^#[0-9a-fA-F]{6}$/.test(body.color.trim())) {
+      fields.push('color = ?');
+      vals.push(body.color.trim());
+    }
+  }
+  if (body.warranty !== undefined) {
+    fields.push('warranty = ?');
+    vals.push(body.warranty.trim().slice(0, 40));
+  }
+  if (body.delivery !== undefined) {
+    fields.push('delivery = ?');
+    vals.push(body.delivery.trim().slice(0, 24));
+  }
+  if (body.note !== undefined) {
+    fields.push('note = ?');
+    vals.push(body.note.trim().slice(0, 200));
+  }
+  if (body.imageUrl !== undefined) {
+    const v = validateImageUrl(body.imageUrl);
+    if (v === '__INVALID__') {
+      return c.json({ error: 'URL gambar harus diawali http:// atau https://.' }, 400);
+    }
+    fields.push('image_url = ?');
+    vals.push(v);
+  }
+  if (typeof body.featured === 'boolean') {
+    fields.push('featured = ?');
+    vals.push(body.featured ? 1 : 0);
+  }
+  if (typeof body.active === 'boolean') {
+    fields.push('active = ?');
+    vals.push(body.active ? 1 : 0);
+  }
+  if (body.sortOrder !== undefined && Number.isFinite(Number(body.sortOrder))) {
+    fields.push('sort_order = ?');
+    vals.push(Math.round(Number(body.sortOrder)));
+  }
+
+  if (!fields.length) return c.json({ error: 'Tidak ada perubahan.' }, 400);
+  vals.push(id);
+
+  const res = await c.env.DB.prepare(`UPDATE account_products SET ${fields.join(', ')} WHERE id = ?`)
+    .bind(...vals)
+    .run();
+  if (!res.meta.changes) return c.json({ error: 'Produk tidak ditemukan.' }, 404);
+  return c.json({ ok: true });
+});
+
+// Create account variant
+adminRoutes.post('/accounts/:productId/variants', async (c) => {
+  const productId = c.req.param('productId');
+  const body = (await c.req.json()) as {
+    tier?: 'Sharing' | 'Private';
+    durationMonths?: number;
+    price?: number;
+  };
+
+  const product = await c.env.DB.prepare('SELECT id FROM account_products WHERE id = ?').bind(productId).first();
+  if (!product) return c.json({ error: 'Produk tidak ditemukan.' }, 404);
+
+  const tier = body.tier === 'Private' ? 'Private' : 'Sharing';
+  const durationMonths = Math.round(Number(body.durationMonths));
+  const price = Math.round(Number(body.price));
+
+  if (!Number.isFinite(durationMonths) || durationMonths < 1 || durationMonths > 36) {
+    return c.json({ error: 'Durasi harus antara 1 sampai 36 bulan.' }, 400);
+  }
+  if (!Number.isFinite(price) || price < 1000) {
+    return c.json({ error: 'Harga minimal Rp 1.000.' }, 400);
+  }
+
+  const tierCode = tier === 'Private' ? 'pr' : 'sh';
+  let variantId = `${productId}-${tierCode}-${durationMonths}`;
+  const existing = await c.env.DB.prepare('SELECT id FROM account_variants WHERE id = ?').bind(variantId).first();
+  if (existing) {
+    variantId = `${variantId}-${Math.floor(10 + Math.random() * 90)}`;
+  }
+
+  await c.env.DB.prepare(
+    `INSERT INTO account_variants (id, product_id, tier, duration_months, price) VALUES (?, ?, ?, ?, ?)`
+  )
+    .bind(variantId, productId, tier, durationMonths, price)
+    .run();
+
+  return c.json({ ok: true, id: variantId });
+});
+
 // Update variant price
 adminRoutes.patch('/accounts/variants/:variantId', async (c) => {
   const variantId = c.req.param('variantId');
@@ -183,6 +390,24 @@ adminRoutes.patch('/accounts/variants/:variantId', async (c) => {
     .run();
   if (!res.meta.changes) return c.json({ error: 'Varian tidak ditemukan.' }, 404);
   return c.json({ ok: true, variantId, price: Math.round(price) });
+});
+
+// Delete variant (only if no sold stock)
+adminRoutes.delete('/accounts/variants/:variantId', async (c) => {
+  const variantId = c.req.param('variantId');
+  const sold = await c.env.DB.prepare(
+    `SELECT COUNT(*) as cnt FROM account_stock WHERE variant_id = ? AND is_sold = 1`
+  )
+    .bind(variantId)
+    .first<{ cnt: number }>();
+
+  if ((sold?.cnt ?? 0) > 0) {
+    return c.json({ error: 'Varian sudah memiliki stok terjual dan tidak bisa dihapus.' }, 409);
+  }
+
+  const res = await c.env.DB.prepare('DELETE FROM account_variants WHERE id = ?').bind(variantId).run();
+  if (!res.meta.changes) return c.json({ error: 'Varian tidak ditemukan.' }, 404);
+  return c.json({ ok: true });
 });
 
 // List stock items for a variant
